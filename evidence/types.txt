@@ -1,0 +1,1549 @@
+BEGIN Block20.Balanced
+Block20.Balanced : ℕ → ℕ → Prop
+def Block20.Balanced : ℕ → ℕ → Prop :=
+fun a b => a ≤ b + 1 ∧ b ≤ a + 1
+'Block20.Balanced' does not depend on any axioms
+BEGIN Block20.near_pair
+@Block20.near_pair : ∀ {a b i j : ℕ},
+  Block20.Balanced a b → Block20.Balanced i j → i + j = a + b → i = a ∧ j = b ∨ i = b ∧ j = a
+'Block20.near_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.balanced_min
+@Block20.balanced_min : ∀ {a b i j : ℕ},
+  Block20.Balanced a b →
+    i + j = a + b → 2 ^ a + 2 ^ b ≤ 2 ^ i + 2 ^ j ∧ (2 ^ a + 2 ^ b = 2 ^ i + 2 ^ j → Block20.Balanced i j)
+'Block20.balanced_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.cut_adm
+@Block20.cut_adm : ∀ {a b : ℕ}, Block20.Balanced a b → Block20.Admissible (a + b) 0 (Block20.cutCost 0 a b)
+'Block20.cut_adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.cut_eq_iff
+@Block20.cut_eq_iff : ∀ {a b i j : ℕ},
+  Block20.Balanced a b → i + j = a + b → (Block20.cutCost 0 i j = Block20.cutCost 0 a b ↔ Block20.Balanced i j)
+'Block20.cut_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.halves
+Block20.halves : ∀ (d : ℕ), Block20.Balanced (d / 2) ((d + 1) / 2) ∧ d / 2 + (d + 1) / 2 = d
+'Block20.halves' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.mid
+Block20.mid : ℕ → ℕ
+def Block20.mid : ℕ → ℕ :=
+fun d => Block20.cutCost 0 (d / 2) ((d + 1) / 2)
+'Block20.mid' depends on axioms: [propext]
+BEGIN Block20.mid_adm
+Block20.mid_adm : ∀ (d : ℕ), Block20.Admissible d 0 (Block20.mid d)
+'Block20.mid_adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.mid_iff
+Block20.mid_iff : ∀ (i j : ℕ), Block20.cutCost 0 i j = Block20.mid (i + j) ↔ Block20.Balanced i j
+'Block20.mid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Graph
+Block20.Graph : Type → Type
+structure Block20.Graph (α : Type) : Type
+number of parameters: 1
+fields:
+  Block20.Graph.adj : α → α → Prop
+  Block20.Graph.sym : ∀ {u v : α}, self.adj u v → self.adj v u
+  Block20.Graph.irr : ∀ (u : α), ¬self.adj u u
+constructor:
+  Block20.Graph.mk {α : Type} (adj : α → α → Prop) (sym : ∀ {u v : α}, adj u v → adj v u) (irr : ∀ (u : α), ¬adj u u) :
+    Block20.Graph α
+'Block20.Graph' does not depend on any axioms
+BEGIN Block20.ConstantOn
+@Block20.ConstantOn : {α : Type} → Finset α → (α → Prop) → Prop
+def Block20.ConstantOn : {α : Type} → Finset α → (α → Prop) → Prop :=
+fun {α} s f => ∀ u ∈ s, ∀ v ∈ s, f u → f v
+'Block20.ConstantOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Stable
+@Block20.Stable : {α : Type} → Block20.Graph α → Finset α → (α → Prop) → Prop
+def Block20.Stable : {α : Type} → Block20.Graph α → Finset α → (α → Prop) → Prop :=
+fun {α} G s f => ∀ u ∈ s, ∀ v ∈ s, G.adj u v → f u → f v
+'Block20.Stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Conn
+@Block20.Conn : {α : Type} → Block20.Graph α → Finset α → Prop
+def Block20.Conn : {α : Type} → Block20.Graph α → Finset α → Prop :=
+fun {α} G s => ∀ (f : α → Prop), Block20.Stable G s f → Block20.ConstantOn s f
+'Block20.Conn' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete
+@Block20.Complete : {α : Type} → Block20.Graph α → Finset α → Prop
+def Block20.Complete : {α : Type} → Block20.Graph α → Finset α → Prop :=
+fun {α} G s => ∀ u ∈ s, ∀ v ∈ s, u ≠ v → G.adj u v
+'Block20.Complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Robust
+@Block20.Robust : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Prop
+def Block20.Robust : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Prop :=
+fun {α} [DecidableEq α] G s => 2 ≤ s.card ∧ Block20.Conn G s ∧ ∀ (u : α), Block20.Conn G (s.erase u)
+'Block20.Robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Block
+@Block20.Block : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Finset α → Prop
+def Block20.Block : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Finset α → Prop :=
+fun {α} [DecidableEq α] G s a => a ⊆ s ∧ Block20.Robust G a ∧ ∀ b ⊆ s, Block20.Robust G b → a ⊆ b → b ⊆ a
+'Block20.Block' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good
+@Block20.Good : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Prop
+def Block20.Good : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Prop :=
+fun {α} [DecidableEq α] G s => Block20.Conn G s ∧ ∀ (a : Finset α), Block20.Block G s a → Block20.Complete G a
+'Block20.Good' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.blocks
+@Block20.blocks : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Finset (Finset α)
+def Block20.blocks : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Finset (Finset α) :=
+fun {α} [DecidableEq α] G s => Finset.filter (Block20.Block G s) s.powerset
+'Block20.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.sets
+@Block20.sets : {α : Type} → Block20.Graph α → Finset α → Finset (Finset α)
+def Block20.sets : {α : Type} → Block20.Graph α → Finset α → Finset (Finset α) :=
+fun {α} G s => {a ∈ s.powerset | a.Nonempty ∧ Block20.Conn G a}
+'Block20.sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.hits
+@Block20.hits : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → α → Finset (Finset α)
+def Block20.hits : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → α → Finset (Finset α) :=
+fun {α} [DecidableEq α] G s r => {a ∈ Block20.sets G s | r ∈ a}
+'Block20.hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.N
+@Block20.N : {α : Type} → Block20.Graph α → Finset α → ℕ
+def Block20.N : {α : Type} → Block20.Graph α → Finset α → ℕ :=
+fun {α} G s => (Block20.sets G s).card
+'Block20.N' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.H
+@Block20.H : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → α → ℕ
+def Block20.H : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → α → ℕ :=
+fun {α} [DecidableEq α] G s r => (Block20.hits G s r).card
+'Block20.H' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.count
+@Block20.count : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → ℕ
+def Block20.count : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → ℕ :=
+fun {α} [DecidableEq α] G s => (Block20.blocks G s).card
+'Block20.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split
+@Block20.Split : {α : Type} → Block20.Graph α → Finset α → α → Finset α → Finset α → Prop
+structure Block20.Split {α : Type} (G : Block20.Graph α) (s : Finset α) (c : α) (a b : Finset α) : Prop
+number of parameters: 6
+fields:
+  Block20.Split.cover : ∀ (x : α), x ∈ s ↔ x ∈ a ∨ x ∈ b
+  Block20.Split.meet : ∀ (x : α), x ∈ a ∧ x ∈ b ↔ x = c
+  Block20.Split.left : 2 ≤ a.card
+  Block20.Split.right : 2 ≤ b.card
+  Block20.Split.sep : ∀ x ∈ a, ∀ y ∈ b, G.adj x y → x = c ∨ y = c
+constructor:
+  Block20.Split.mk {α : Type} {G : Block20.Graph α} {s : Finset α} {c : α} {a b : Finset α}
+    (cover : ∀ (x : α), x ∈ s ↔ x ∈ a ∨ x ∈ b) (meet : ∀ (x : α), x ∈ a ∧ x ∈ b ↔ x = c) (left : 2 ≤ a.card)
+    (right : 2 ≤ b.card) (sep : ∀ x ∈ a, ∀ y ∈ b, G.adj x y → x = c ∨ y = c) : Block20.Split G s c a b
+'Block20.Split' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Twins
+@Block20.Twins : {α : Type} → Block20.Graph α → Finset α → α → α → Prop
+def Block20.Twins : {α : Type} → Block20.Graph α → Finset α → α → α → Prop :=
+fun {α} G a r c => r ∈ a ∧ c ∈ a ∧ r ≠ c ∧ G.adj r c ∧ ∀ y ∈ a, y ≠ r → y ≠ c → (G.adj r y ↔ G.adj c y)
+'Block20.Twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Graph.simple
+@Block20.Graph.simple : {α : Type} → Block20.Graph α → SimpleGraph α
+def Block20.Graph.simple : {α : Type} → Block20.Graph α → SimpleGraph α :=
+fun {α} G => { Adj := G.adj, symm := ⋯, loopless := ⋯ }
+'Block20.Graph.simple' does not depend on any axioms
+BEGIN Block20.fromSimple
+@Block20.fromSimple : {α : Type} → SimpleGraph α → Block20.Graph α
+def Block20.fromSimple : {α : Type} → SimpleGraph α → Block20.Graph α :=
+fun {α} g => { adj := g.Adj, sym := ⋯, irr := ⋯ }
+'Block20.fromSimple' does not depend on any axioms
+BEGIN Block20.back_and_forth
+@Block20.back_and_forth : ∀ {α : Type} (g : SimpleGraph α), (Block20.fromSimple g).simple = g
+'Block20.back_and_forth' does not depend on any axioms
+BEGIN Block20.walk_stable
+@Block20.walk_stable : ∀ {α : Type} {G : Block20.Graph α} {s : Finset α} {x y : ↑↑s} (f : α → Prop),
+  Block20.Stable G s f → ∀ (p : (SimpleGraph.induce (↑s) G.simple).Walk x y), f ↑x → f ↑y
+'Block20.walk_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.conn_iff_preconnected
+@Block20.conn_iff_preconnected : ∀ {α : Type} (G : Block20.Graph α) (s : Finset α),
+  Block20.Conn G s ↔ (SimpleGraph.induce (↑s) G.simple).Preconnected
+'Block20.conn_iff_preconnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.nonempty_connected
+@Block20.nonempty_connected : ∀ {α : Type} (G : Block20.Graph α) (s : Finset α),
+  s.Nonempty ∧ Block20.Conn G s ↔ (SimpleGraph.induce (↑s) G.simple).Connected
+'Block20.nonempty_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.mathlib_predicate
+@Block20.mathlib_predicate : ∀ {α : Type} {G : Block20.Graph α} {s a : Finset α},
+  a ∈ Block20.sets G s ↔ a ⊆ s ∧ (SimpleGraph.induce (↑a) G.simple).Connected
+'Block20.mathlib_predicate' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.inducedCount
+@Block20.inducedCount : {α : Type} → SimpleGraph α → Finset α → ℕ
+def Block20.inducedCount : {α : Type} → SimpleGraph α → Finset α → ℕ :=
+fun {α} g s => {a ∈ s.powerset | (SimpleGraph.induce (↑a) g).Connected}.card
+'Block20.inducedCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.count_induced
+@Block20.count_induced : ∀ {α : Type} (G : Block20.Graph α) (s : Finset α),
+  Block20.N G s = Block20.inducedCount G.simple s
+'Block20.count_induced' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Iso.mathlib
+@Block20.Iso.mathlib : ∀ {α β : Type} {G : Block20.Graph α} {F : Block20.Graph β} {s : Finset α} {t : Finset β},
+  Block20.Iso G s F t → Nonempty (SimpleGraph.induce (↑s) G.simple ≃g SimpleGraph.induce (↑t) F.simple)
+'Block20.Iso.mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.NoCut
+@Block20.NoCut : {α : Type} → [DecidableEq α] → SimpleGraph α → Finset α → Prop
+def Block20.NoCut : {α : Type} → [DecidableEq α] → SimpleGraph α → Finset α → Prop :=
+fun {α} [DecidableEq α] g a =>
+  2 ≤ a.card ∧ (SimpleGraph.induce (↑a) g).Connected ∧ ∀ r ∈ a, (SimpleGraph.induce (↑(a.erase r)) g).Connected
+'Block20.NoCut' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.robust_iff
+@Block20.robust_iff : ∀ {α : Type} [inst : DecidableEq α] (G : Block20.Graph α) (a : Finset α),
+  Block20.Robust G a ↔ Block20.NoCut G.simple a
+'Block20.robust_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.MaximalBlock
+@Block20.MaximalBlock : {α : Type} → [DecidableEq α] → SimpleGraph α → Finset α → Finset α → Prop
+def Block20.MaximalBlock : {α : Type} → [DecidableEq α] → SimpleGraph α → Finset α → Finset α → Prop :=
+fun {α} [DecidableEq α] g s a => a ⊆ s ∧ Block20.NoCut g a ∧ ∀ b ⊆ s, Block20.NoCut g b → a ⊆ b → b ⊆ a
+'Block20.MaximalBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.block_iff_mathlib
+@Block20.block_iff_mathlib : ∀ {α : Type} [inst : DecidableEq α] (G : Block20.Graph α) (s a : Finset α),
+  a ∈ Block20.blocks G s ↔ Block20.MaximalBlock G.simple s a
+'Block20.block_iff_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.numBlocks
+@Block20.numBlocks : {α : Type} → [DecidableEq α] → SimpleGraph α → Finset α → ℕ
+def Block20.numBlocks : {α : Type} → [DecidableEq α] → SimpleGraph α → Finset α → ℕ :=
+fun {α} [DecidableEq α] g s => (Finset.filter (Block20.MaximalBlock g s) s.powerset).card
+'Block20.numBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.count_blocks
+@Block20.count_blocks : ∀ {α : Type} [inst : DecidableEq α] (G : Block20.Graph α) (s : Finset α),
+  Block20.count G s = Block20.numBlocks G.simple s
+'Block20.count_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Admits
+@Block20.Admits : {α : Type} → [DecidableEq α] → SimpleGraph α → Finset α → ℕ → ℕ → Prop
+def Block20.Admits : {α : Type} → [DecidableEq α] → SimpleGraph α → Finset α → ℕ → ℕ → Prop :=
+fun {α} [DecidableEq α] g s n b =>
+  s.card = n ∧
+    2 ≤ n ∧
+      (SimpleGraph.induce (↑s) g).Connected ∧
+        (∀ (a : Finset α), Block20.MaximalBlock g s a → ∀ x ∈ a, ∀ y ∈ a, x ≠ y → g.Adj x y) ∧ Block20.numBlocks g s = b
+'Block20.Admits' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.domain_mathlib
+@Block20.domain_mathlib : ∀ {α : Type} [inst : DecidableEq α] (G : Block20.Graph α) (s : Finset α) (n b : ℕ),
+  Block20.Domain G s n b ↔ Block20.Admits G.simple s n b
+'Block20.domain_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.simple_extremes
+@Block20.simple_extremes : ∀ {α : Type} {s : Finset α} [inst : DecidableEq α] {g : SimpleGraph α} {n b : ℕ},
+  Block20.Admits g s n b →
+    Block20.minValue n b ≤ Block20.inducedCount g s ∧
+      Block20.inducedCount g s ≤ Block20.maxValue n b ∧
+        (Block20.inducedCount g s = Block20.minValue n b ↔
+            Block20.Minimum (Block20.fromSimple g) s (n - 1 - b) (b - 1)) ∧
+          (Block20.inducedCount g s = Block20.maxValue n b ↔
+            Block20.Maximum (Block20.fromSimple g) s (n - 1 - b) (b - 1))
+'Block20.simple_extremes' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Slots
+@Block20.Slots : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Finset α → Finset α → ℕ → ℕ → Prop
+inductive Block20.Slots : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Finset α → Finset α → ℕ → ℕ → Prop
+number of parameters: 4
+constructors:
+Block20.Slots.bare : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {K : Finset α},
+  Block20.Complete G K → 2 ≤ K.card → Block20.Slots G K K K 1 0
+Block20.Slots.join : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {K s a b R : Finset α} {c : α} {P T : ℕ},
+  Block20.Split G s c a b →
+    c ∈ R →
+      Block20.Slots G K a R P T →
+        Block20.Good G b → Block20.Slots G K s (R.erase c) (P * (1 + Block20.H G b c)) (T + Block20.N G (b.erase c))
+'Block20.Slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Slots.nested
+@Block20.Slots.nested : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s K R : Finset α} {P T : ℕ},
+  Block20.Slots G K s R P T → R ⊆ K ∧ K ⊆ s
+'Block20.Slots.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Slots.twins
+@Block20.Slots.twins : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s K R : Finset α} {r c : α} {P T : ℕ},
+  Block20.Slots G K s R P T → r ∈ R → c ∈ R → r ≠ c → Block20.Twins G s r c
+'Block20.Slots.twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Slots.good
+@Block20.Slots.good : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s K R : Finset α} {P T : ℕ},
+  Block20.Slots G K s R P T → Block20.Good G s ∧ Block20.Block G s K
+'Block20.Slots.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Slots.hit
+@Block20.Slots.hit : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s K R : Finset α} {r : α} {P T : ℕ},
+  Block20.Slots G K s R P T → r ∈ R → Block20.H G s r = 2 ^ (R.card - 1) * P
+'Block20.Slots.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.off_split
+@Block20.off_split : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b K : Finset α} {c : α},
+  Block20.Split G s c a b → K ⊆ a → c ∈ K → Block20.N G (s \ K) = Block20.N G (a \ K) + Block20.N G (b.erase c)
+'Block20.off_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Slots.outside
+@Block20.Slots.outside : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s K R : Finset α} {P T : ℕ},
+  Block20.Slots G K s R P T → Block20.N G (s \ K) = T
+'Block20.Slots.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Slots.total
+@Block20.Slots.total : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s K R : Finset α} {r : α} {P T : ℕ},
+  Block20.Slots G K s R P T → r ∈ R → Block20.N G s + 1 = 2 * Block20.H G s r + T
+'Block20.Slots.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.middle
+@Block20.middle : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Finset α → α → Finset (Finset α)
+def Block20.middle : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → Finset α → α → Finset (Finset α) :=
+fun {α} [DecidableEq α] G s K r => {t ∈ Block20.sets G (s.erase r) | ¬t ⊆ s \ K}
+'Block20.middle' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.middle_part
+@Block20.middle_part : ∀ {α : Type} [inst : DecidableEq α] {K : Finset α} {r : α} (G : Block20.Graph α),
+  r ∈ K → ∀ (s : Finset α), (Block20.middle G s K r).card + Block20.N G (s \ K) = Block20.N G (s.erase r)
+'Block20.middle_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Slots.partition
+@Block20.Slots.partition : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s K R : Finset α} {r : α}
+  {P T : ℕ},
+  Block20.Slots G K s R P T →
+    r ∈ R →
+      Block20.H G s r = 2 ^ (R.card - 1) * P ∧
+        (Block20.middle G s K r).card + 1 = Block20.H G s r ∧ Block20.N G (s \ K) = T
+'Block20.Slots.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Agree
+@Block20.Agree : {α : Type} → Block20.Graph α → Block20.Graph α → Finset α → Prop
+def Block20.Agree : {α : Type} → Block20.Graph α → Block20.Graph α → Finset α → Prop :=
+fun {α} G F s => ∀ x ∈ s, ∀ y ∈ s, G.adj x y ↔ F.adj x y
+'Block20.Agree' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Agree.mono
+@Block20.Agree.mono : ∀ {α : Type} {G F : Block20.Graph α} {s a : Finset α},
+  Block20.Agree G F s → a ⊆ s → Block20.Agree G F a
+'Block20.Agree.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Agree.cl
+@Block20.Agree.cl : ∀ {α : Type} {G F : Block20.Graph α} {s : Finset α},
+  Block20.Agree G F s → Block20.Complete G s → Block20.Complete F s
+'Block20.Agree.cl' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Agree.split
+@Block20.Agree.split : ∀ {α : Type} {G F : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Agree G F s → Block20.Split G s c a b → Block20.Split F s c a b
+'Block20.Agree.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Tail.change
+@Block20.Tail.change : ∀ {α : Type} {G F : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ},
+  Block20.Tail G s r d k → Block20.Agree G F s → Block20.Tail F s r d k
+'Block20.Tail.change' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.completeGraph
+Block20.completeGraph : (α : Type) → Block20.Graph α
+def Block20.completeGraph : (α : Type) → Block20.Graph α :=
+fun α => { adj := fun x1 x2 => x1 ≠ x2, sym := ⋯, irr := ⋯ }
+'Block20.completeGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.paste
+@Block20.paste : {α : Type} → Block20.Graph α → Finset α → Finset α → Block20.Graph α
+def Block20.paste : {α : Type} → Block20.Graph α → Finset α → Finset α → Block20.Graph α :=
+fun {α} G a b => { adj := fun x y => x ∈ a ∧ y ∈ a ∧ x ≠ y ∨ x ∈ b ∧ y ∈ b ∧ G.adj x y, sym := ⋯, irr := ⋯ }
+'Block20.paste' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.paste_lemma
+@Block20.paste_lemma : ∀ {α : Type} {s a b : Finset α} {c : α} (G : Block20.Graph α),
+  (∀ (x : α), x ∈ s ↔ x ∈ a ∨ x ∈ b) →
+    (∀ (x : α), x ∈ a ∧ x ∈ b ↔ x = c) →
+      2 ≤ a.card →
+        2 ≤ b.card →
+          Block20.Split (Block20.paste G a b) s c a b ∧
+            Block20.Complete (Block20.paste G a b) a ∧ Block20.Agree G (Block20.paste G a b) b
+'Block20.paste_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.make_tail
+@Block20.make_tail : ∀ {α : Type} [DecidableEq α] {s : Finset α} {r : α} {d k : ℕ},
+  r ∈ s → s.card = d + k + 2 → ∃ G, Block20.Tail G s r d k
+'Block20.make_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.make_ends
+@Block20.make_ends : ∀ {α : Type} [DecidableEq α] {s : Finset α} {i j l : ℕ},
+  s.card = i + j + (l + 1) + 2 → ∃ G, Block20.Ends G s i j l
+'Block20.make_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.make_min
+@Block20.make_min : ∀ {α : Type} [DecidableEq α] {s : Finset α} {d k : ℕ},
+  s.card = d + k + 2 → ∃ G, Block20.Minimum G s d k
+'Block20.make_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.fanGraph
+@Block20.fanGraph : {α : Type} → Finset α → α → Block20.Graph α
+def Block20.fanGraph : {α : Type} → Finset α → α → Block20.Graph α :=
+fun {α} t r => { adj := fun x y => x ≠ y ∧ (x = r ∨ y = r ∨ x ∈ t ∧ y ∈ t), sym := ⋯, irr := ⋯ }
+'Block20.fanGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.make_max
+@Block20.make_max : ∀ {α : Type} {s : Finset α} {d k : ℕ}, s.card = d + k + 2 → ∃ G, Block20.Maximum G s d k
+'Block20.make_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.attained
+@Block20.attained : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {d k : ℕ},
+  s.card = d + k + 2 →
+    (∃ G, Block20.Good G s ∧ Block20.count G s = k + 1 ∧ Block20.N G s + (k + 1) = Block20.roof d k 0 (Block20.mid d)) ∧
+      ∃ G, Block20.Good G s ∧ Block20.count G s = k + 1 ∧ Block20.N G s + 1 = Block20.cap d k
+'Block20.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Claim
+Block20.Claim : Prop
+def Block20.Claim : Prop :=
+(∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {n b : ℕ},
+    s.card = n → ((∃ g, Block20.Admits g s n b) ↔ 2 ≤ n ∧ 1 ≤ b ∧ b ≤ n - 1)) ∧
+  (∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {g : SimpleGraph α} {n b : ℕ},
+      Block20.Admits g s n b →
+        have d := n - 1 - b;
+        have k := b - 1;
+        have low := 4 * 2 ^ d + 2 * k * (2 ^ (d / 2) + 2 ^ ((d + 1) / 2)) + (b - 1) * (b - 2) / 2 - b;
+        have high := 2 ^ (n - 1) + 2 ^ (n - b) + b - 2;
+        low ≤ Block20.inducedCount g s ∧
+          Block20.inducedCount g s ≤ high ∧
+            (Block20.inducedCount g s = low ↔ Block20.Minimum (Block20.fromSimple g) s d k) ∧
+              (Block20.inducedCount g s = high ↔ Block20.Maximum (Block20.fromSimple g) s d k)) ∧
+    (∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {n b : ℕ},
+        s.card = n →
+          2 ≤ n →
+            1 ≤ b →
+              b ≤ n - 1 →
+                (∃ g, Block20.Admits g s n b ∧ Block20.inducedCount g s = Block20.minValue n b) ∧
+                  ∃ g, Block20.Admits g s n b ∧ Block20.inducedCount g s = Block20.maxValue n b) ∧
+      ∀ {α β : Type} [inst : DecidableEq α] [inst_1 : DecidableEq β] {s : Finset α} {t : Finset β} {n b : ℕ}
+        {g : SimpleGraph α} {f : SimpleGraph β},
+        Block20.Admits g s n b →
+          Block20.Admits f t n b →
+            Block20.inducedCount g s = Block20.minValue n b ∧ Block20.inducedCount f t = Block20.minValue n b ∨
+                Block20.inducedCount g s = Block20.maxValue n b ∧ Block20.inducedCount f t = Block20.maxValue n b →
+              Nonempty (SimpleGraph.induce (↑s) g ≃g SimpleGraph.induce (↑t) f)
+'Block20.Claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.certified
+Block20.certified : Block20.Claim
+'Block20.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.both
+@Block20.both : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → α → α → Finset (Finset α)
+def Block20.both : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → α → α → Finset (Finset α) :=
+fun {α} [DecidableEq α] G s r c => {t ∈ Block20.hits G s r | c ∈ t}
+'Block20.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.mem_both
+@Block20.mem_both : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s t : Finset α} {c r : α},
+  t ∈ Block20.both G s r c ↔ t ⊆ s ∧ r ∈ t ∧ c ∈ t ∧ Block20.Conn G t
+'Block20.mem_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.partitionN
+@Block20.partitionN : ∀ {α : Type} [inst : DecidableEq α] (G : Block20.Graph α) (s : Finset α) (c : α),
+  Block20.N G s = Block20.H G s c + Block20.N G (s.erase c)
+'Block20.partitionN' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.partitionH
+@Block20.partitionH : ∀ {α : Type} [inst : DecidableEq α] (G : Block20.Graph α) (s : Finset α) (r c : α),
+  Block20.H G s r = (Block20.both G s r c).card + Block20.H G (s.erase c) r
+'Block20.partitionH' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.num
+@Block20.Complete.num : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Complete G s → Block20.N G s + 1 = 2 ^ s.card
+'Block20.Complete.num' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.hit
+@Block20.Complete.hit : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α},
+  Block20.Complete G s → r ∈ s → Block20.H G s r = 2 ^ (s.card - 1)
+'Block20.Complete.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.decomp_both
+@Block20.Split.decomp_both : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c r : α},
+  Block20.Split G s c a b → r ∈ a → (Block20.both G s r c).card = (Block20.both G a r c).card * Block20.H G b c
+'Block20.Split.decomp_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.hit
+@Block20.Split.hit : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.H G s c = Block20.H G a c * Block20.H G b c
+'Block20.Split.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.avoids
+@Block20.Split.avoids : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.N G (s.erase c) = Block20.N G (a.erase c) + Block20.N G (b.erase c)
+'Block20.Split.avoids' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.num
+@Block20.Split.num : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b →
+    Block20.N G s + Block20.H G a c + Block20.H G b c =
+      Block20.N G a + Block20.N G b + Block20.H G a c * Block20.H G b c
+'Block20.Split.num' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.avoid_hit
+@Block20.Split.avoid_hit : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c r : α},
+  Block20.Split G s c a b → r ∈ a → r ≠ c → Block20.H G (s.erase c) r = Block20.H G (a.erase c) r
+'Block20.Split.avoid_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Twins.flip
+@Block20.Twins.flip : ∀ {α : Type} {G : Block20.Graph α} {a : Finset α} {c r : α},
+  Block20.Twins G a r c → Block20.Twins G a c r
+'Block20.Twins.flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Twins.add
+@Block20.Twins.add : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {a t : Finset α} {c r : α},
+  Block20.Twins G a r c → r ∈ t → Block20.Conn G t → Block20.Conn G (Insert.insert c t)
+'Block20.Twins.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Twins.drop
+@Block20.Twins.drop : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {a t : Finset α} {c r : α},
+  Block20.Twins G a r c → t ⊆ a → r ∈ t → Block20.Conn G t → Block20.Conn G (t.erase c)
+'Block20.Twins.drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Twins.toggle
+@Block20.Twins.toggle : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {a : Finset α} {c r : α},
+  Block20.Twins G a r c → (Block20.both G a r c).card = Block20.H G (a.erase c) r
+'Block20.Twins.toggle' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Twins.half
+@Block20.Twins.half : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {a : Finset α} {c r : α},
+  Block20.Twins G a r c → Block20.H G a c = 2 * (Block20.both G a r c).card
+'Block20.Twins.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.twin_hit
+@Block20.Split.twin_hit : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c r : α},
+  Block20.Split G s c a b → Block20.Twins G a r c → 2 * Block20.H G s r = Block20.H G a c * (1 + Block20.H G b c)
+'Block20.Split.twin_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.price_zero
+Block20.price_zero : ∀ (i j : ℕ), Block20.price 0 i j = ↑(Block20.cutCost 0 i j)
+'Block20.price_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.valid_mid
+Block20.valid_mid : ∀ (d : ℕ), Block20.validCost d 0 ↑(Block20.mid d)
+'Block20.valid_mid' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.best_zero
+@Block20.best_zero : ∀ {d t : ℕ}, d < 2 ^ t → Block20.bestCost d 0 t = ↑(Block20.mid d)
+'Block20.best_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.endpoint
+@Block20.endpoint : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {d k t : ℕ},
+  Block20.Good G s →
+    s.card = d + k + 2 →
+      Block20.count G s = k + 1 →
+        d < 2 ^ t →
+          ∀ (r : α),
+            (Block20.gap d k (Block20.N G s) (Block20.H G s r) 0 (Block20.bestCost d 0 t) = 0 ↔
+                Block20.Minimum G s d k) ∧
+              (Block20.gapUp d k (Block20.N G s) (Block20.H G s r) 0 = 0 ↔ Block20.Maximum G s d k)
+'Block20.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.one_block
+@Block20.one_block : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d : ℕ},
+  Block20.Good G s →
+    r ∈ s →
+      s.card = d + 2 →
+        Block20.count G s = 1 →
+          ∀ (w m : ℝ),
+            Block20.Complete G s ∧
+              Block20.gap d 0 (Block20.N G s) (Block20.H G s r) w m = 0 ∧
+                Block20.gapUp d 0 (Block20.N G s) (Block20.H G s r) w = 0
+'Block20.one_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.upper_attained
+@Block20.upper_attained : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {d k : ℕ},
+  s.card = d + k + 2 →
+    ∀ (w : ℝ),
+      ∃ G,
+        ∃ r ∈ s,
+          Block20.Good G s ∧
+            Block20.count G s = k + 1 ∧
+              Block20.Fan G s r d k ∧ Block20.gapUp d k (Block20.N G s) (Block20.H G s r) w = 0
+'Block20.upper_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.tri
+Block20.tri : ℕ → ℕ
+def Block20.tri : ℕ → ℕ :=
+fun x => Nat.brecOn x Block20.tri._f
+'Block20.tri' does not depend on any axioms
+BEGIN Block20.tri_add
+Block20.tri_add : ∀ (k l : ℕ), Block20.tri (k + l) = Block20.tri k + Block20.tri l + k * l
+'Block20.tri_add' depends on axioms: [propext]
+BEGIN Block20.tri_merge
+Block20.tri_merge : ∀ (k l : ℕ), Block20.tri (k + l + 1) = Block20.tri k + Block20.tri l + (k + l + k * l)
+'Block20.tri_merge' depends on axioms: [propext]
+BEGIN Block20.floorH
+Block20.floorH : ℕ → ℕ → ℕ
+def Block20.floorH : ℕ → ℕ → ℕ :=
+fun d k => 2 * 2 ^ d + k
+'Block20.floorH' depends on axioms: [propext]
+BEGIN Block20.peakH
+Block20.peakH : ℕ → ℕ → ℕ
+def Block20.peakH : ℕ → ℕ → ℕ :=
+fun d k => 2 ^ (d + k + 1)
+'Block20.peakH' depends on axioms: [propext]
+BEGIN Block20.cap
+Block20.cap : ℕ → ℕ → ℕ
+def Block20.cap : ℕ → ℕ → ℕ :=
+fun d k => Block20.peakH d k + Block20.floorH d k
+'Block20.cap' depends on axioms: [propext]
+BEGIN Block20.cutCost
+Block20.cutCost : ℕ → ℕ → ℕ → ℕ
+def Block20.cutCost : ℕ → ℕ → ℕ → ℕ :=
+fun w i j => (w + 2) * 2 ^ i + 2 * 2 ^ j
+'Block20.cutCost' depends on axioms: [propext]
+BEGIN Block20.Admissible
+Block20.Admissible : ℕ → ℕ → ℕ → Prop
+def Block20.Admissible : ℕ → ℕ → ℕ → Prop :=
+fun d w m => ∀ (i j : ℕ), i + j = d → m ≤ Block20.cutCost w i j
+'Block20.Admissible' depends on axioms: [propext]
+BEGIN Block20.roof
+Block20.roof : ℕ → ℕ → ℕ → ℕ → ℕ
+def Block20.roof : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun d k w m => (w + 2) * (2 * 2 ^ d) + k * m + Block20.tri k
+'Block20.roof' depends on axioms: [propext]
+BEGIN Block20.Low
+Block20.Low : ℕ → ℕ → ℕ → ℕ → Prop
+def Block20.Low : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun d k n h => ∀ (w m : ℕ), Block20.Admissible d w m → Block20.roof d k w m ≤ n + (k + 1) + w * h
+'Block20.Low' depends on axioms: [propext]
+BEGIN Block20.dpos
+Block20.dpos : ∀ (d : ℕ), 1 ≤ 2 ^ d
+'Block20.dpos' depends on axioms: [propext]
+BEGIN Block20.flor
+Block20.flor : ∀ (d k : ℕ), 2 ≤ Block20.floorH d k
+'Block20.flor' depends on axioms: [propext, Quot.sound]
+BEGIN Block20.peak_mul
+Block20.peak_mul : ∀ (i j k l : ℕ), Block20.peakH (i + j) (k + l + 1) = Block20.peakH i k * Block20.peakH j l
+'Block20.peak_mul' depends on axioms: [propext, Quot.sound]
+BEGIN Block20.adm_shift
+@Block20.adm_shift : ∀ {i j w m w' : ℕ},
+  Block20.Admissible (i + j) w m → w' + 2 = (w + 2) * 2 ^ j → Block20.Admissible i w' m
+'Block20.adm_shift' depends on axioms: [propext, Quot.sound]
+BEGIN Block20.adm_flip
+@Block20.adm_flip : ∀ {i j w m : ℕ}, Block20.Admissible (i + j) w m → Block20.Admissible (j + i) w m
+'Block20.adm_flip' depends on axioms: [propext]
+BEGIN Block20.pivot
+Block20.pivot : ℕ → ℕ → ℕ → ℕ → ℕ
+def Block20.pivot : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun i j u v => 2 * (2 ^ i * 2 ^ j) + 2 ^ i + 2 ^ j * u + 2 ^ i * v
+'Block20.pivot' depends on axioms: [propext]
+BEGIN Block20.root_strict
+Block20.root_strict : ∀ (i j u v : ℕ), Block20.pivot i j u v < (2 * 2 ^ i + u) * (2 * 2 ^ j + v)
+'Block20.root_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.twin_slack
+@Block20.twin_slack : ∀ {i j u v h : ℕ},
+  2 * h = (2 * 2 ^ i + u) * (1 + (2 * 2 ^ j + v)) → 2 * h = 2 * Block20.pivot i j u v + u * (1 + v)
+'Block20.twin_slack' depends on axioms: [propext]
+BEGIN Block20.pivot_base
+@Block20.pivot_base : ∀ {i j u v k l : ℕ},
+  k ≤ u →
+    l ≤ v →
+      Block20.floorH (i + j) (k + l + 1) ≤ Block20.pivot i j u v ∧
+        (Block20.pivot i j u v = Block20.floorH (i + j) (k + l + 1) → i = 0 ∧ u = k ∧ v = l)
+'Block20.pivot_base' depends on axioms: [propext, Quot.sound]
+BEGIN Block20.shift_exists
+Block20.shift_exists : ∀ (w j : ℕ), ∃ t, t + 2 = (w + 2) * 2 ^ j
+'Block20.shift_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.lower_identity
+Block20.lower_identity : ∀ (i j k l u v w m : ℕ),
+  Block20.roof (i + j) (k + l + 1) w m + (2 * 2 ^ i + u) + (2 * 2 ^ j + v) + Block20.cutCost w i j + (u + v + u * v) +
+            (k + 1) +
+          (l + 1) +
+        (w + 2) * 2 ^ j * (2 * 2 ^ i + u) +
+      (w + 2) * 2 ^ i * (2 * 2 ^ j + v) =
+    (w + 2) * 2 ^ j * (2 * 2 ^ i) + k * m + Block20.tri k + ((w + 2) * 2 ^ i * (2 * 2 ^ j) + l * m + Block20.tri l) +
+                  m +
+                (k + l + k * l) +
+              (2 * 2 ^ i + u) * (2 * 2 ^ j + v) +
+            (k + l + 1 + 1) +
+          w * Block20.pivot i j u v +
+        2 * (2 * 2 ^ i + u) +
+      2 * (2 * 2 ^ j + v)
+'Block20.lower_identity' depends on axioms: [propext]
+BEGIN Block20.lower_combine
+@Block20.lower_combine : ∀ {i j k l u v n₁ n₂ n h w m : ℕ},
+  k ≤ u →
+    l ≤ v →
+      Block20.Low i k n₁ (2 * 2 ^ i + u) →
+        Block20.Low j l n₂ (2 * 2 ^ j + v) →
+          n + (2 * 2 ^ i + u) + (2 * 2 ^ j + v) = n₁ + n₂ + (2 * 2 ^ i + u) * (2 * 2 ^ j + v) →
+            Block20.pivot i j u v ≤ h →
+              Block20.Admissible (i + j) w m →
+                Block20.roof (i + j) (k + l + 1) w m ≤ n + (k + l + 1 + 1) + w * h ∧
+                  (n + (k + l + 1 + 1) + w * h = Block20.roof (i + j) (k + l + 1) w m →
+                    u = k ∧ v = l ∧ Block20.cutCost w i j = m ∧ w * h = w * Block20.pivot i j u v)
+'Block20.lower_combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Fan
+@Block20.Fan : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → Prop
+def Block20.Fan : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → Prop :=
+fun {α} G s r d k =>
+  s.card = d + k + 2 ∧
+    ∃ t ⊆ s, r ∈ t ∧ t.card = d + 2 ∧ ∀ x ∈ s, ∀ y ∈ s, x ≠ y → (G.adj x y ↔ x = r ∨ y = r ∨ x ∈ t ∧ y ∈ t)
+'Block20.Fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Maximum
+@Block20.Maximum : {α : Type} → Block20.Graph α → Finset α → ℕ → ℕ → Prop
+def Block20.Maximum : {α : Type} → Block20.Graph α → Finset α → ℕ → ℕ → Prop :=
+fun {α} G s d k => ∃ r, Block20.Fan G s r d k
+'Block20.Maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Fan.center
+@Block20.Fan.center : ∀ {α : Type} {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ}, Block20.Fan G s r d k → r ∈ s
+'Block20.Fan.center' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.fan
+@Block20.Complete.fan : ∀ {α : Type} {G : Block20.Graph α} {s : Finset α} {r : α} {d : ℕ},
+  Block20.Complete G s → r ∈ s → s.card = d + 2 → Block20.Fan G s r d 0
+'Block20.Complete.fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.at_center
+@Block20.at_center : ∀ {α : Type} [DecidableEq α] {r : α} {t : Finset α} {x y : α},
+  t.card = 2 → r ∈ t → x ∈ t → y ∈ t → x ≠ y → x = r ∨ y = r
+'Block20.at_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Fan.star
+@Block20.Fan.star : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {k : ℕ},
+  Block20.Fan G s r 0 k → ∀ x ∈ s, ∀ y ∈ s, x ≠ y → (G.adj x y ↔ x = r ∨ y = r)
+'Block20.Fan.star' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.join_star
+@Block20.Split.join_star : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α} {d k l : ℕ},
+  Block20.Split G s c a b → Block20.Fan G a c d k → Block20.Fan G b c 0 l → Block20.Fan G s c d (k + l + 1)
+'Block20.Split.join_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.join_fan
+@Block20.Split.join_fan : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α} {k i j l : ℕ},
+  Block20.Split G s c a b →
+    Block20.Fan G a c i k → Block20.Fan G b c j l → i = 0 ∨ j = 0 → Block20.Fan G s c (i + j) (k + l + 1)
+'Block20.Split.join_fan' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.fan_if
+@Block20.Good.fan_if : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ},
+  Block20.Good G s →
+    r ∈ s →
+      Block20.Profile G s r d k →
+        Block20.N G s + 1 = Block20.cap d k → Block20.H G s r = Block20.peakH d k → Block20.Fan G s r d k
+'Block20.Good.fan_if' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.max_if
+@Block20.Good.max_if : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {d k : ℕ},
+  Block20.Good G s →
+    s.card = d + k + 2 → Block20.count G s = k + 1 → Block20.N G s + 1 = Block20.cap d k → Block20.Maximum G s d k
+'Block20.Good.max_if' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Fan.peel
+@Block20.Fan.peel : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ},
+  Block20.Fan G s r d (k + 1) →
+    ∃ a b, Block20.Split G s r a b ∧ Block20.Complete G a ∧ a.card = 2 ∧ Block20.Fan G b r d k
+'Block20.Fan.peel' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Fan.spec
+@Block20.Fan.spec : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ},
+  Block20.Fan G s r d k →
+    Block20.Good G s ∧
+      Block20.count G s = k + 1 ∧ Block20.H G s r = Block20.peakH d k ∧ Block20.N G s + 1 = Block20.cap d k
+'Block20.Fan.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.maximum_iff
+@Block20.Good.maximum_iff : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {d k : ℕ},
+  Block20.Good G s →
+    s.card = d + k + 2 → Block20.count G s = k + 1 → (Block20.N G s + 1 = Block20.cap d k ↔ Block20.Maximum G s d k)
+'Block20.Good.maximum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Maps
+@Block20.Maps : {α β : Type} → Block20.Graph α → Finset α → Block20.Graph β → Finset β → (α → β) → Prop
+structure Block20.Maps {α β : Type} (G : Block20.Graph α) (s : Finset α) (F : Block20.Graph β) (t : Finset β)
+  (f : α → β) : Prop
+number of parameters: 7
+fields:
+  Block20.Maps.on : ∀ x ∈ s, f x ∈ t
+  Block20.Maps.inj : ∀ x ∈ s, ∀ y ∈ s, f x = f y → x = y
+  Block20.Maps.onto : ∀ y ∈ t, ∃ x ∈ s, f x = y
+  Block20.Maps.edge : ∀ x ∈ s, ∀ y ∈ s, G.adj x y ↔ F.adj (f x) (f y)
+constructor:
+  Block20.Maps.mk {α β : Type} {G : Block20.Graph α} {s : Finset α} {F : Block20.Graph β} {t : Finset β} {f : α → β}
+    (on : ∀ x ∈ s, f x ∈ t) (inj : ∀ x ∈ s, ∀ y ∈ s, f x = f y → x = y) (onto : ∀ y ∈ t, ∃ x ∈ s, f x = y)
+    (edge : ∀ x ∈ s, ∀ y ∈ s, G.adj x y ↔ F.adj (f x) (f y)) : Block20.Maps G s F t f
+'Block20.Maps' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Iso
+@Block20.Iso : {α β : Type} → Block20.Graph α → Finset α → Block20.Graph β → Finset β → Prop
+def Block20.Iso : {α β : Type} → Block20.Graph α → Finset α → Block20.Graph β → Finset β → Prop :=
+fun {α β} G s F t => ∃ f, Block20.Maps G s F t f
+'Block20.Iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.AtRoot
+@Block20.AtRoot : {α β : Type} → Block20.Graph α → Finset α → α → Block20.Graph β → Finset β → β → Prop
+def Block20.AtRoot : {α β : Type} → Block20.Graph α → Finset α → α → Block20.Graph β → Finset β → β → Prop :=
+fun {α β} G s r F t u => ∃ f, Block20.Maps G s F t f ∧ f r = u
+'Block20.AtRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.rootIso
+@Block20.Complete.rootIso : ∀ {α β : Type} [DecidableEq α] [DecidableEq β] {G : Block20.Graph α} {F : Block20.Graph β}
+  {s : Finset α} {t : Finset β} {r : α} {u : β},
+  Block20.Complete G s → Block20.Complete F t → r ∈ s → u ∈ t → s.card = t.card → Block20.AtRoot G s r F t u
+'Block20.Complete.rootIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.patch
+@Block20.patch : {α β : Type} → [DecidableEq α] → Finset α → (α → β) → (α → β) → α → β
+def Block20.patch : {α β : Type} → [DecidableEq α] → Finset α → (α → β) → (α → β) → α → β :=
+fun {α β} [DecidableEq α] a f g x => if x ∈ a then f x else g x
+'Block20.patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.patchL
+@Block20.patchL : ∀ {α β : Type} [inst : DecidableEq α] {a : Finset α} {f g : α → β},
+  ∀ x ∈ a, Block20.patch a f g x = f x
+'Block20.patchL' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.patchR
+@Block20.patchR : ∀ {α β : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α} {f g : α → β},
+  Block20.Split G s c a b → f c = g c → ∀ x ∈ b, Block20.patch a f g x = g x
+'Block20.patchR' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Maps.bind
+@Block20.Maps.bind : ∀ {α β : Type} {G : Block20.Graph α} {F : Block20.Graph β} {s a b : Finset α} {t p q : Finset β}
+  {c : α} {d : β} {f : α → β},
+  Block20.Split G s c a b →
+    Block20.Split F t d p q → Block20.Maps G a F p f → Block20.Maps G b F q f → f c = d → Block20.Maps G s F t f
+'Block20.Maps.bind' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Maps.congr
+@Block20.Maps.congr : ∀ {α β : Type} {G : Block20.Graph α} {F : Block20.Graph β} {s : Finset α} {t : Finset β}
+  {f g : α → β}, Block20.Maps G s F t f → (∀ x ∈ s, g x = f x) → Block20.Maps G s F t g
+'Block20.Maps.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Maps.glue
+@Block20.Maps.glue : ∀ {α β : Type} [inst : DecidableEq α] {G : Block20.Graph α} {F : Block20.Graph β}
+  {s a b : Finset α} {t p q : Finset β} {c : α} {d : β} {f g : α → β},
+  Block20.Split G s c a b →
+    Block20.Split F t d p q →
+      Block20.Maps G a F p f → Block20.Maps G b F q g → f c = d → g c = d → Block20.Maps G s F t (Block20.patch a f g)
+'Block20.Maps.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.of_count_one
+@Block20.Good.of_count_one : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Good G s → 2 ≤ s.card → Block20.count G s = 1 → Block20.Complete G s
+'Block20.Good.of_count_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.twins
+@Block20.Complete.twins : ∀ {α : Type} {G : Block20.Graph α} {a : Finset α} {c r : α},
+  Block20.Complete G a → r ∈ a → c ∈ a → r ≠ c → Block20.Twins G a r c
+'Block20.Complete.twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.tailVal
+Block20.tailVal : ℕ → ℕ → ℕ
+def Block20.tailVal : ℕ → ℕ → ℕ :=
+fun d k => (4 + 2 * k) * 2 ^ d + Block20.tri k + k
+'Block20.tailVal' depends on axioms: [propext]
+BEGIN Block20.Tail.spec
+@Block20.Tail.spec : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ},
+  Block20.Tail G s r d k →
+    r ∈ s ∧
+      Block20.Good G s ∧
+        s.card = d + k + 2 ∧
+          Block20.count G s = k + 1 ∧ Block20.H G s r = Block20.floorH d k ∧ Block20.N G s + 1 = Block20.tailVal d k
+'Block20.Tail.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Ends
+@Block20.Ends : {α : Type} → Block20.Graph α → Finset α → ℕ → ℕ → ℕ → Prop
+def Block20.Ends : {α : Type} → Block20.Graph α → Finset α → ℕ → ℕ → ℕ → Prop :=
+fun {α} G s i j l => ∃ c a b, Block20.Split G s c a b ∧ Block20.Complete G a ∧ a.card = i + 2 ∧ Block20.Tail G b c j l
+'Block20.Ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Minimum
+@Block20.Minimum : {α : Type} → Block20.Graph α → Finset α → ℕ → ℕ → Prop
+inductive Block20.Minimum : {α : Type} → Block20.Graph α → Finset α → ℕ → ℕ → Prop
+number of parameters: 3
+constructors:
+Block20.Minimum.one : ∀ {α : Type} {G : Block20.Graph α} {s : Finset α} {d : ℕ},
+  Block20.Complete G s → s.card = d + 2 → Block20.Minimum G s d 0
+Block20.Minimum.many : ∀ {α : Type} {G : Block20.Graph α} {s : Finset α} {i j l : ℕ},
+  Block20.Ends G s i j l → Block20.Balanced i j → Block20.Minimum G s (i + j) (l + 1)
+'Block20.Minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Ends.spec
+@Block20.Ends.spec : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {i j l : ℕ},
+  Block20.Ends G s i j l →
+    Block20.Good G s ∧
+      s.card = i + j + (l + 1) + 2 ∧
+        Block20.count G s = l + 1 + 1 ∧
+          Block20.N G s + (l + 1 + 1) = Block20.roof (i + j) (l + 1) 0 (Block20.cutCost 0 i j)
+'Block20.Ends.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Minimum.spec
+@Block20.Minimum.spec : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {d k : ℕ},
+  Block20.Minimum G s d k →
+    Block20.Good G s ∧
+      s.card = d + k + 2 ∧ Block20.count G s = k + 1 ∧ Block20.N G s + (k + 1) = Block20.roof d k 0 (Block20.mid d)
+'Block20.Minimum.spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.small_rigidity
+@Block20.Split.small_rigidity : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α}
+  {k i j l : ℕ},
+  Block20.Split G s c a b →
+    Block20.Profile G a c i k →
+      Block20.Profile G b c j l →
+        Block20.N G s + (k + l + 1 + 1) = Block20.roof (i + j) (k + l + 1) 0 (Block20.mid (i + j)) →
+          Block20.Tail G a c i k ∧ Block20.Tail G b c j l ∧ Block20.Balanced i j
+'Block20.Split.small_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.minimum_iff
+@Block20.Good.minimum_iff : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {d k : ℕ},
+  Block20.Good G s →
+    s.card = d + k + 2 →
+      Block20.count G s = k + 1 →
+        (Block20.N G s + (k + 1) = Block20.roof d k 0 (Block20.mid d) ↔ Block20.Minimum G s d k)
+'Block20.Good.minimum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.simple_attained
+@Block20.simple_attained : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {n b : ℕ},
+  s.card = n →
+    2 ≤ n →
+      1 ≤ b →
+        b ≤ n - 1 →
+          (∃ g, Block20.Admits g s n b ∧ Block20.inducedCount g s = Block20.minValue n b) ∧
+            ∃ g, Block20.Admits g s n b ∧ Block20.inducedCount g s = Block20.maxValue n b
+'Block20.simple_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.simple_unique
+@Block20.simple_unique : ∀ {α β : Type} [inst : DecidableEq α] [inst_1 : DecidableEq β] {s : Finset α} {t : Finset β}
+  {n b : ℕ} {g : SimpleGraph α} {f : SimpleGraph β},
+  Block20.Admits g s n b →
+    Block20.Admits f t n b →
+      Block20.inducedCount g s = Block20.minValue n b ∧ Block20.inducedCount f t = Block20.minValue n b ∨
+          Block20.inducedCount g s = Block20.maxValue n b ∧ Block20.inducedCount f t = Block20.maxValue n b →
+        Nonempty (SimpleGraph.induce (↑s) g ≃g SimpleGraph.induce (↑t) f)
+'Block20.simple_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.simple_feasible
+@Block20.simple_feasible : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {n b : ℕ},
+  s.card = n → ((∃ g, Block20.Admits g s n b) ↔ 2 ≤ n ∧ 1 ≤ b ∧ b ≤ n - 1)
+'Block20.simple_feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Tail
+@Block20.Tail : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → Prop
+inductive Block20.Tail : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → Prop
+number of parameters: 2
+constructors:
+Block20.Tail.clique : ∀ {α : Type} {G : Block20.Graph α} {s : Finset α} {r : α} {d : ℕ},
+  Block20.Complete G s → r ∈ s → s.card = d + 2 → Block20.Tail G s r d 0
+Block20.Tail.edge : ∀ {α : Type} {G : Block20.Graph α} {s a b : Finset α} {r c : α} {d k : ℕ},
+  Block20.Split G s c a b →
+    Block20.Complete G a → a.card = 2 → r ∈ a → r ≠ c → Block20.Tail G b c d k → Block20.Tail G s r d (k + 1)
+'Block20.Tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Profile
+@Block20.Profile : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → α → ℕ → ℕ → Prop
+structure Block20.Profile {α : Type} [DecidableEq α] (G : Block20.Graph α) (s : Finset α) (r : α) (d k : ℕ) : Prop
+number of parameters: 7
+fields:
+  Block20.Profile.size : s.card = d + k + 2
+  Block20.Profile.blocks : Block20.count G s = k + 1
+  Block20.Profile.lo : Block20.floorH d k ≤ Block20.H G s r
+  Block20.Profile.hi : Block20.H G s r ≤ Block20.peakH d k
+  Block20.Profile.bottom : Block20.Low d k (Block20.N G s) (Block20.H G s r)
+  Block20.Profile.top : Block20.N G s + 1 ≤ Block20.cap d k
+  Block20.Profile.rigid : Block20.H G s r = Block20.floorH d k → Block20.Tail G s r d k
+constructor:
+  Block20.Profile.mk {α : Type} [DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ}
+    (size : s.card = d + k + 2) (blocks : Block20.count G s = k + 1) (lo : Block20.floorH d k ≤ Block20.H G s r)
+    (hi : Block20.H G s r ≤ Block20.peakH d k) (bottom : Block20.Low d k (Block20.N G s) (Block20.H G s r))
+    (top : Block20.N G s + 1 ≤ Block20.cap d k)
+    (rigid : Block20.H G s r = Block20.floorH d k → Block20.Tail G s r d k) : Block20.Profile G s r d k
+'Block20.Profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.profile
+@Block20.Complete.profile : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d : ℕ},
+  Block20.Complete G s → r ∈ s → s.card = d + 2 → Block20.Profile G s r d 0
+'Block20.Complete.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.upper_h
+@Block20.upper_h : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {r : α} {d k : ℕ} (G : Block20.Graph α),
+  r ∈ s → s.card = d + k + 2 → Block20.H G s r ≤ Block20.peakH d k
+'Block20.upper_h' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Profile.at_least
+@Block20.Profile.at_least : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ},
+  Block20.Profile G s r d k → 2 ≤ Block20.H G s r
+'Block20.Profile.at_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Profile.excess
+@Block20.Profile.excess : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ},
+  Block20.Profile G s r d k → ∃ u, k ≤ u ∧ Block20.H G s r = 2 * 2 ^ d + u
+'Block20.Profile.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.two
+@Block20.Good.two : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Good G s → s.card = 2 → Block20.Complete G s
+'Block20.Good.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.domain
+@Block20.Split.domain : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α}
+  {k i j l : ℕ},
+  Block20.Split G s c a b →
+    Block20.Profile G a c i k →
+      Block20.Profile G b c j l → s.card = i + j + (k + l + 1) + 2 ∧ Block20.count G s = k + l + 1 + 1
+'Block20.Split.domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.profile
+@Block20.Split.profile : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c r : α}
+  {k i j l : ℕ},
+  Block20.Split G s c a b →
+    Block20.Good G a →
+      Block20.Profile G a c i k →
+        Block20.Profile G b c j l → r = c ∨ Block20.Twins G a r c → Block20.Profile G s r (i + j) (k + l + 1)
+'Block20.Split.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.profiles
+@Block20.Good.profiles : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α},
+  Block20.Good G s → 2 ≤ s.card → r ∈ s → ∃ d k, Block20.Profile G s r d k
+'Block20.Good.profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.profile
+@Block20.Good.profile : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ},
+  Block20.Good G s → r ∈ s → s.card = d + k + 2 → Block20.count G s = k + 1 → Block20.Profile G s r d k
+'Block20.Good.profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.domain
+@Block20.Good.domain : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Good G s → 2 ≤ s.card → 1 ≤ Block20.count G s ∧ Block20.count G s ≤ s.card - 1
+'Block20.Good.domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.bounds
+@Block20.Good.bounds : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {d k : ℕ},
+  Block20.Good G s →
+    s.card = d + k + 2 →
+      Block20.count G s = k + 1 →
+        Block20.roof d k 0 (Block20.mid d) ≤ Block20.N G s + (k + 1) ∧ Block20.N G s + 1 ≤ Block20.cap d k
+'Block20.Good.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.one_hit
+@Block20.one_hit : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {r : α} (G : Block20.Graph α),
+  r ∈ s → 1 ≤ Block20.H G s r
+'Block20.one_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.unit_profile
+@Block20.unit_profile : ∀ {α : Type} [inst : DecidableEq α] (G : Block20.Graph α) (r : α),
+  Block20.N G {r} = 1 ∧ Block20.H G {r} r = 1 ∧ Block20.count G {r} = 0
+'Block20.unit_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.external
+@Block20.Split.external : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b →
+    Block20.N G s + Block20.H G b c = Block20.N G b + (Block20.N G a + (Block20.H G b c - 1) * Block20.H G a c)
+'Block20.Split.external' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.replace
+@Block20.Split.replace : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α} {β : Type}
+  [inst_1 : DecidableEq β] {F : Block20.Graph β} {s' a' b' : Finset β} {c' : β},
+  Block20.Split G s c a b →
+    Block20.Split F s' c' a' b' →
+      Block20.H G b c = Block20.H F b' c' →
+        Block20.N G b = Block20.N F b' →
+          (Block20.N G s ≤ Block20.N F s' ↔
+            Block20.N G a + (Block20.H G b c - 1) * Block20.H G a c ≤
+              Block20.N F a' + (Block20.H G b c - 1) * Block20.H F a' c')
+'Block20.Split.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.realize_oriented
+@Block20.realize_oriented : ∀ {α : Type} [DecidableEq α] {s : Finset α} {i j l : ℕ},
+  s.card = i + j + (l + 1) + 2 → ∃ G r, Block20.Oriented G s r i j l
+'Block20.realize_oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.selected_cut
+@Block20.selected_cut : ∀ {d i t : ℕ} {w : ℝ},
+  0 ≤ w → d < 2 ^ t → i ∈ Block20.choices d w t → Block20.line d w i = Block20.line d w (Block20.locate d w t 0 d)
+'Block20.selected_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.bestCost
+Block20.bestCost : ℕ → ℝ → ℕ → ℝ
+def Block20.bestCost : ℕ → ℝ → ℕ → ℝ :=
+fun d w t => Block20.line d w (Block20.locate d w t 0 d)
+'Block20.bestCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.best_valid
+@Block20.best_valid : ∀ {d t : ℕ} {w : ℝ}, 0 ≤ w → d < 2 ^ t → Block20.validCost d w (Block20.bestCost d w t)
+'Block20.best_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.tight_iff_source
+@Block20.tight_iff_source : ∀ {α : Type} {G : Block20.Graph α} {s : Finset α} {r : α} {d l t : ℕ} {w : ℝ},
+  0 ≤ w →
+    d < 2 ^ t →
+      (Block20.BestRoot G s r d (l + 1) w (Block20.bestCost d w t) ↔
+        ∃ i ∈ Block20.choices d w t, Block20.Oriented G s r i (d - i) l)
+'Block20.tight_iff_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.envelope_all
+@Block20.envelope_all : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d l t : ℕ}
+  {w : ℝ},
+  Block20.Good G s →
+    r ∈ s →
+      s.card = d + (l + 1) + 2 →
+        Block20.count G s = l + 1 + 1 →
+          0 < w →
+            d < 2 ^ t →
+              0 ≤ Block20.gap d (l + 1) (Block20.N G s) (Block20.H G s r) w (Block20.bestCost d w t) ∧
+                (Block20.gap d (l + 1) (Block20.N G s) (Block20.H G s r) w (Block20.bestCost d w t) = 0 ↔
+                    ∃ i ∈ Block20.choices d w t, Block20.Oriented G s r i (d - i) l) ∧
+                  0 ≤ Block20.gapUp d (l + 1) (Block20.N G s) (Block20.H G s r) w ∧
+                    (Block20.gapUp d (l + 1) (Block20.N G s) (Block20.H G s r) w = 0 ↔ Block20.Fan G s r d (l + 1))
+'Block20.envelope_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.recover_each
+@Block20.recover_each : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {d i l t : ℕ} {w : ℝ},
+  s.card = d + (l + 1) + 2 →
+    0 < w →
+      d < 2 ^ t →
+        i ∈ Block20.choices d w t →
+          ∃ G r,
+            Block20.Good G s ∧
+              Block20.count G s = l + 1 + 1 ∧
+                r ∈ s ∧
+                  Block20.Oriented G s r i (d - i) l ∧
+                    Block20.gap d (l + 1) (Block20.N G s) (Block20.H G s r) w (Block20.bestCost d w t) = 0
+'Block20.recover_each' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.restrict
+@Block20.Split.restrict : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b p : Finset α} {c : α},
+  Block20.Split G s c a b → p ⊆ a → c ∈ p → 2 ≤ p.card → Block20.Split G (p ∪ b) c p b
+'Block20.Split.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.arms_to_ends
+@Block20.arms_to_ends : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α} {k i j l : ℕ},
+  Block20.Split G s c a b → Block20.Tail G a c i k → Block20.Tail G b c j l → Block20.Ends G s i j (k + l)
+'Block20.arms_to_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Ends.rev
+@Block20.Ends.rev : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s : Finset α} {i j l : ℕ},
+  Block20.Ends G s i j l → Block20.Ends G s j i l
+'Block20.Ends.rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Joint
+@Block20.Joint : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → ℕ → Prop
+def Block20.Joint : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → ℕ → Prop :=
+fun {α} G s r i j l => ∃ u v a b, u + v = l ∧ Block20.Split G s r a b ∧ Block20.Tail G a r i u ∧ Block20.Tail G b r j v
+'Block20.Joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Joint.hit
+@Block20.Joint.hit : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {i j l : ℕ},
+  Block20.Joint G s r i j l → ∃ u v, u + v = l ∧ Block20.H G s r = (2 * 2 ^ i + u) * (2 * 2 ^ j + v)
+'Block20.Joint.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.roots_on_right
+@Block20.roots_on_right : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c r : α} {i j k l : ℕ},
+  Block20.Split G s c a b →
+    Block20.Tail G a c i k →
+      Block20.Tail G b c j l → r ∈ b → Block20.Oriented G s r j i (k + l) ∨ Block20.Joint G s r i j (k + l)
+'Block20.roots_on_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Ends.root_cases
+@Block20.Ends.root_cases : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {i j l : ℕ},
+  Block20.Ends G s i j l →
+    r ∈ s → Block20.Oriented G s r i j l ∨ Block20.Oriented G s r j i l ∨ Block20.Joint G s r i j l
+'Block20.Ends.root_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Ends.root_counts
+@Block20.Ends.root_counts : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α}
+  {i j l : ℕ},
+  Block20.Ends G s i j l →
+    r ∈ s →
+      Block20.H G s r = 2 * 2 ^ (i + j) + (l + 1) * 2 ^ i ∨
+        Block20.H G s r = 2 * 2 ^ (i + j) + (l + 1) * 2 ^ j ∨
+          ∃ u v, u + v = l ∧ Block20.H G s r = (2 * 2 ^ i + u) * (2 * 2 ^ j + v)
+'Block20.Ends.root_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.both_universal
+@Block20.both_universal : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {c r : α} {d : ℕ},
+  c ∈ s → r ∈ s → r ≠ c → (∀ y ∈ s, y ≠ c → G.adj c y) → s.card = d + 2 → (Block20.both G s r c).card = 2 ^ d
+'Block20.both_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Fan.root_counts
+@Block20.Fan.root_counts : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {c : α} {k d : ℕ},
+  Block20.Fan G s c d k →
+    ∃ t ⊆ s,
+      c ∈ t ∧
+        t.card = d + 2 ∧
+          Block20.H G s c = 2 ^ (d + k + 1) ∧
+            (∀ r ∈ t, r ≠ c → Block20.H G s r = 2 ^ d * (1 + 2 ^ k)) ∧
+              ∀ r ∈ s, r ∉ t → Block20.H G s r = 1 + 2 ^ (d + k)
+'Block20.Fan.root_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.move_joint
+@Block20.move_joint : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α} {i j k l : ℕ},
+  Block20.Split G s c a b →
+    Block20.Tail G a c i k →
+      Block20.Tail G b c j l →
+        ∀ {p q : ℕ},
+          p + q = l → ∃ r a' b', Block20.Split G s r a' b' ∧ Block20.Tail G a' r i (k + p) ∧ Block20.Tail G b' r j q
+'Block20.move_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Ends.each_joint
+@Block20.Ends.each_joint : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {i j l : ℕ},
+  Block20.Ends G s i j l → ∀ {p q : ℕ}, p + q = l → ∃ r ∈ s, Block20.H G s r = (2 * 2 ^ i + p) * (2 * 2 ^ j + q)
+'Block20.Ends.each_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.exact_outer_weights
+@Block20.exact_outer_weights : ∀ {x P : ℝ},
+  1 ≤ x →
+    1 ≤ P →
+      ∀ (h u S : ℝ),
+        (1 ≤ x * P ∧ S + u + x * (P * h) = S + (u + x * P * h)) ∧
+          1 ≤ (x + 1) * P ∧ P * (1 + h) - 1 + (S + u) + x * (P * (1 + h)) = (x + 1) * P - 1 + S + (u + (x + 1) * P * h)
+'Block20.exact_outer_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.block_entries
+@Block20.Good.block_entries : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Good G s → 2 ≤ s.card → ∑ a ∈ Block20.blocks G s, a.card + 1 = s.card + Block20.count G s
+'Block20.Good.block_entries' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Domain.output_bound
+@Block20.Domain.output_bound : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {n b : ℕ},
+  Block20.Domain G s n b → ∑ a ∈ Block20.blocks G s, a.card ≤ 2 * n - 2 ∧ Block20.N G s < 2 ^ n
+'Block20.Domain.output_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.mem_blocks
+@Block20.mem_blocks : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s t : Finset α},
+  t ∈ Block20.blocks G s ↔ Block20.Block G s t
+'Block20.mem_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.mem_sets
+@Block20.mem_sets : ∀ {α : Type} {G : Block20.Graph α} {s t : Finset α},
+  t ∈ Block20.sets G s ↔ t ⊆ s ∧ t.Nonempty ∧ Block20.Conn G t
+'Block20.mem_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.mem_hits
+@Block20.mem_hits : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s t : Finset α} {r : α},
+  t ∈ Block20.hits G s r ↔ t ⊆ s ∧ r ∈ t ∧ Block20.Conn G t
+'Block20.mem_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.conn_mono_complete
+@Block20.conn_mono_complete : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s t : Finset α},
+  Block20.Complete G s → t ⊆ s → Block20.Conn G t
+'Block20.conn_mono_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.flip
+@Block20.Split.flip : ∀ {α : Type} {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.Split G s c b a
+'Block20.Split.flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.ca
+@Block20.Split.ca : ∀ {α : Type} {G : Block20.Graph α} {s a b : Finset α} {c : α}, Block20.Split G s c a b → c ∈ a
+'Block20.Split.ca' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.cb
+@Block20.Split.cb : ∀ {α : Type} {G : Block20.Graph α} {s a b : Finset α} {c : α}, Block20.Split G s c a b → c ∈ b
+'Block20.Split.cb' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.cs
+@Block20.Split.cs : ∀ {α : Type} {G : Block20.Graph α} {s a b : Finset α} {c : α}, Block20.Split G s c a b → c ∈ s
+'Block20.Split.cs' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.asub
+@Block20.Split.asub : ∀ {α : Type} {G : Block20.Graph α} {s a b : Finset α} {c : α}, Block20.Split G s c a b → a ⊆ s
+'Block20.Split.asub' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.bsub
+@Block20.Split.bsub : ∀ {α : Type} {G : Block20.Graph α} {s a b : Finset α} {c : α}, Block20.Split G s c a b → b ⊆ s
+'Block20.Split.bsub' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.union_eq
+@Block20.Split.union_eq : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → a ∪ b = s
+'Block20.Split.union_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.inter_eq
+@Block20.Split.inter_eq : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → a ∩ b = {c}
+'Block20.Split.inter_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.size
+@Block20.Split.size : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → s.card + 1 = a.card + b.card
+'Block20.Split.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.lt
+@Block20.Split.lt : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → a.card < s.card
+'Block20.Split.lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.project
+@Block20.Split.project : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b t : Finset α} {c : α},
+  Block20.Split G s c a b → t ⊆ s → Block20.Conn G t → Block20.Conn G (t ∩ a)
+'Block20.Split.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.left_conn
+@Block20.Split.left_conn : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.Conn G s → Block20.Conn G a
+'Block20.Split.left_conn' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.one_side
+@Block20.Split.one_side : ∀ {α : Type} [DecidableEq α] {G : Block20.Graph α} {s a b t : Finset α} {c : α},
+  Block20.Split G s c a b → t ⊆ s → c ∉ t → Block20.Conn G t → t ⊆ a ∨ t ⊆ b
+'Block20.Split.one_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.robust_side
+@Block20.Split.robust_side : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b t : Finset α} {c : α},
+  Block20.Split G s c a b → t ⊆ s → Block20.Robust G t → t ⊆ a ∨ t ⊆ b
+'Block20.Split.robust_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.disjoint_big
+@Block20.Split.disjoint_big : ∀ {α : Type} {G : Block20.Graph α} {s a b t : Finset α} {c : α},
+  Block20.Split G s c a b → t ⊆ a → t ⊆ b → 2 ≤ t.card → False
+'Block20.Split.disjoint_big' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.lift_block
+@Block20.Split.lift_block : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b t : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.Block G a t → Block20.Block G s t
+'Block20.Split.lift_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.lower_block
+@Block20.Split.lower_block : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b t : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.Block G s t → t ⊆ a → Block20.Block G a t
+'Block20.Split.lower_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.block_iff
+@Block20.Split.block_iff : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b t : Finset α} {c : α},
+  Block20.Split G s c a b → (Block20.Block G s t ↔ Block20.Block G a t ∨ Block20.Block G b t)
+'Block20.Split.block_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.blocks_sum
+@Block20.Split.blocks_sum : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.count G s = Block20.count G a + Block20.count G b
+'Block20.Split.blocks_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.left_good
+@Block20.Split.left_good : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.Good G s → Block20.Good G a
+'Block20.Split.left_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.conn_glue
+@Block20.conn_glue : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {a b : Finset α} {c : α},
+  Block20.Conn G a → Block20.Conn G b → c ∈ a → c ∈ b → Block20.Conn G (a ∪ b)
+'Block20.conn_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.good
+@Block20.Split.good : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α},
+  Block20.Split G s c a b → Block20.Good G a → Block20.Good G b → Block20.Good G s
+'Block20.Split.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.robust
+@Block20.Complete.robust : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Complete G s → 2 ≤ s.card → Block20.Robust G s
+'Block20.Complete.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.good
+@Block20.Complete.good : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Complete G s → Block20.Good G s
+'Block20.Complete.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Complete.single
+@Block20.Complete.single : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Complete G s → 2 ≤ s.card → Block20.count G s = 1
+'Block20.Complete.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.split
+@Block20.Good.split : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α},
+  Block20.Good G s → 2 ≤ s.card → ¬Block20.Complete G s → ∃ c a b, Block20.Split G s c a b
+'Block20.Good.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.regroup
+@Block20.Split.regroup : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c : α}
+  {p q : Finset α} {u : α}, Block20.Split G s c a b → Block20.Split G a u p q → c ∈ q → Block20.Split G s u p (q ∪ b)
+'Block20.Split.regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Split.keep_twins
+@Block20.Split.keep_twins : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s a b : Finset α} {c r : α}
+  {p : Finset α} {u : α},
+  Block20.Split G s c a b → p ⊆ a → c ∈ p → c ≠ r → c ≠ u → Block20.Twins G p r u → Block20.Twins G (p ∪ b) r u
+'Block20.Split.keep_twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.split_right
+@Block20.Good.split_right : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α},
+  Block20.Good G s → 2 ≤ s.card → ¬Block20.Complete G s → r ∈ s → ∃ c a b, Block20.Split G s c a b ∧ r ∈ b
+'Block20.Good.split_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.root_split
+@Block20.Good.root_split : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α},
+  Block20.Good G s →
+    2 ≤ s.card → ¬Block20.Complete G s → r ∈ s → ∃ c a b, Block20.Split G s c a b ∧ (r = c ∨ Block20.Twins G a r c)
+'Block20.Good.root_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.leaf_split
+@Block20.Good.leaf_split : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α},
+  Block20.Good G s →
+    2 ≤ s.card → ¬Block20.Complete G s → r ∈ s → ∃ c a b, Block20.Split G s c a b ∧ Block20.Complete G a ∧ r ∈ b
+'Block20.Good.leaf_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.line
+Block20.line : ℕ → ℝ → ℕ → ℝ
+def Block20.line : ℕ → ℝ → ℕ → ℝ :=
+fun d w i => Block20.price w i (d - i)
+'Block20.line' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.step
+Block20.step : ℕ → ℝ → ℕ → ℝ
+def Block20.step : ℕ → ℝ → ℕ → ℝ :=
+fun d w i => (w + 2) * 2 ^ i - 2 ^ (d - i)
+'Block20.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.First
+Block20.First : ℕ → ℝ → ℕ → Prop
+def Block20.First : ℕ → ℝ → ℕ → Prop :=
+fun d w p => p ≤ d ∧ 0 ≤ Block20.step d w p ∧ ∀ q < p, Block20.step d w q < 0
+'Block20.First' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.step_eq
+@Block20.step_eq : ∀ {d p : ℕ} (w : ℝ), p < d → Block20.line d w (p + 1) = Block20.line d w p + Block20.step d w p
+'Block20.step_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.step_increases
+@Block20.step_increases : ∀ {w : ℝ} {p q : ℕ}, 0 ≤ w → p < q → ∀ (d : ℕ), Block20.step d w p < Block20.step d w q
+'Block20.step_increases' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.step_end
+@Block20.step_end : ∀ {w : ℝ}, 0 ≤ w → ∀ (d : ℕ), 0 < Block20.step d w d
+'Block20.step_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.first_exists
+@Block20.first_exists : ∀ {w : ℝ}, 0 ≤ w → ∀ (d : ℕ), ∃ p, Block20.First d w p
+'Block20.first_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.First.left
+@Block20.First.left : ∀ {w : ℝ} {d p q : ℕ}, Block20.First d w p → q < p → Block20.line d w p < Block20.line d w q
+'Block20.First.left' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.First.right
+@Block20.First.right : ∀ {w : ℝ} {d p q : ℕ},
+  Block20.First d w p →
+    0 ≤ w →
+      p < q →
+        q ≤ d →
+          Block20.line d w p ≤ Block20.line d w q ∧
+            (Block20.line d w q = Block20.line d w p ↔ q = p + 1 ∧ Block20.step d w p = 0)
+'Block20.First.right' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.First.minimizes
+@Block20.First.minimizes : ∀ {w : ℝ} {d p : ℕ}, Block20.First d w p → 0 ≤ w → Block20.validCost d w (Block20.line d w p)
+'Block20.First.minimizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.First.ties
+@Block20.First.ties : ∀ {w : ℝ} {d p q : ℕ},
+  Block20.First d w p →
+    0 ≤ w → q ≤ d → (Block20.line d w q = Block20.line d w p ↔ q = p ∨ q = p + 1 ∧ Block20.step d w p = 0)
+'Block20.First.ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.First.has_next
+@Block20.First.has_next : ∀ {w : ℝ} {d p : ℕ}, Block20.First d w p → 0 ≤ w → Block20.step d w p = 0 → p + 1 ≤ d
+'Block20.First.has_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.First.test
+@Block20.First.test : ∀ {w : ℝ} {d p q : ℕ},
+  Block20.First d w p →
+    0 ≤ w → q ≤ d → (Block20.validCost d w (Block20.line d w q) ↔ q = p ∨ q = p + 1 ∧ Block20.step d w p = 0)
+'Block20.First.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.locate
+Block20.locate : ℕ → ℝ → ℕ → ℕ → ℕ → ℕ
+def Block20.locate : ℕ → ℝ → ℕ → ℕ → ℕ → ℕ :=
+fun d w x x_1 x_2 => Nat.brecOn (motive := fun x => ℕ → ℕ → ℕ) x (Block20.locate._f d w) x_1 x_2
+'Block20.locate' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.First.locate_eq
+@Block20.First.locate_eq : ∀ {w : ℝ} {d p : ℕ},
+  Block20.First d w p → 0 ≤ w → ∀ (t lo hi : ℕ), lo ≤ p → p ≤ hi → hi - lo < 2 ^ t → Block20.locate d w t lo hi = p
+'Block20.First.locate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.choices
+Block20.choices : ℕ → ℝ → ℕ → List ℕ
+def Block20.choices : ℕ → ℝ → ℕ → List ℕ :=
+fun d w t =>
+  have p := Block20.locate d w t 0 d;
+  if p < d ∧ Block20.step d w p = 0 then [p, p + 1] else [p]
+'Block20.choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.choices_complete
+@Block20.choices_complete : ∀ {w : ℝ} {d t : ℕ},
+  d < 2 ^ t → 0 ≤ w → ∀ (q : ℕ), q ∈ Block20.choices d w t ↔ q ≤ d ∧ Block20.validCost d w (Block20.line d w q)
+'Block20.choices_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.choices_size
+Block20.choices_size : ∀ (d t : ℕ) (w : ℝ), 1 ≤ (Block20.choices d w t).length ∧ (Block20.choices d w t).length ≤ 2
+'Block20.choices_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.minValue
+Block20.minValue : ℕ → ℕ → ℕ
+def Block20.minValue : ℕ → ℕ → ℕ :=
+fun n b =>
+  have d := n - 1 - b;
+  4 * 2 ^ d + 2 * (b - 1) * (2 ^ (d / 2) + 2 ^ ((d + 1) / 2)) + (b - 1) * (b - 2) / 2 - b
+'Block20.minValue' depends on axioms: [propext]
+BEGIN Block20.maxValue
+Block20.maxValue : ℕ → ℕ → ℕ
+def Block20.maxValue : ℕ → ℕ → ℕ :=
+fun n b => 2 ^ (n - 1) + 2 ^ (n - b) + b - 2
+'Block20.maxValue' depends on axioms: [propext]
+BEGIN Block20.tri_twice
+Block20.tri_twice : ∀ (k : ℕ), 2 * Block20.tri k = k * (k - 1)
+'Block20.tri_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.decode_low
+Block20.decode_low : ∀ (n b d k : ℕ),
+  n = d + k + 2 → b = k + 1 → Block20.minValue n b + (k + 1) = Block20.roof d k 0 (Block20.mid d)
+'Block20.decode_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.decode_high
+Block20.decode_high : ∀ (n b d k : ℕ), n = d + k + 2 → b = k + 1 → Block20.maxValue n b + 1 = Block20.cap d k
+'Block20.decode_high' depends on axioms: [propext, Quot.sound]
+BEGIN Block20.Domain
+@Block20.Domain : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → ℕ → ℕ → Prop
+def Block20.Domain : {α : Type} → [DecidableEq α] → Block20.Graph α → Finset α → ℕ → ℕ → Prop :=
+fun {α} [DecidableEq α] G s n b => s.card = n ∧ 2 ≤ n ∧ Block20.Good G s ∧ Block20.count G s = b
+'Block20.Domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Domain.valid
+@Block20.Domain.valid : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {n b : ℕ},
+  Block20.Domain G s n b → 2 ≤ n ∧ 1 ≤ b ∧ b ≤ n - 1
+'Block20.Domain.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Domain.extremes
+@Block20.Domain.extremes : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {n b : ℕ},
+  Block20.Domain G s n b →
+    Block20.minValue n b ≤ Block20.N G s ∧
+      Block20.N G s ≤ Block20.maxValue n b ∧
+        (Block20.N G s = Block20.minValue n b ↔ Block20.Minimum G s (n - 1 - b) (b - 1)) ∧
+          (Block20.N G s = Block20.maxValue n b ↔ Block20.Maximum G s (n - 1 - b) (b - 1))
+'Block20.Domain.extremes' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.realizable
+@Block20.realizable : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {n b : ℕ},
+  s.card = n →
+    2 ≤ n →
+      1 ≤ b →
+        b ≤ n - 1 →
+          (∃ G, Block20.Domain G s n b ∧ Block20.N G s = Block20.minValue n b) ∧
+            ∃ G, Block20.Domain G s n b ∧ Block20.N G s = Block20.maxValue n b
+'Block20.realizable' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.feasible
+@Block20.feasible : ∀ {α : Type} [inst : DecidableEq α] {s : Finset α} {n b : ℕ},
+  s.card = n → ((∃ G, Block20.Domain G s n b) ↔ 2 ≤ n ∧ 1 ≤ b ∧ b ≤ n - 1)
+'Block20.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.unique_min
+@Block20.unique_min : ∀ {α β : Type} [inst : DecidableEq α] [inst_1 : DecidableEq β] {G : Block20.Graph α}
+  {F : Block20.Graph β} {s : Finset α} {t : Finset β} {n b : ℕ},
+  Block20.Domain G s n b →
+    Block20.Domain F t n b →
+      Block20.N G s = Block20.minValue n b → Block20.N F t = Block20.minValue n b → Block20.Iso G s F t
+'Block20.unique_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.unique_max
+@Block20.unique_max : ∀ {α β : Type} [inst : DecidableEq α] [inst_1 : DecidableEq β] {G : Block20.Graph α}
+  {F : Block20.Graph β} {s : Finset α} {t : Finset β} {n b : ℕ},
+  Block20.Domain G s n b →
+    Block20.Domain F t n b →
+      Block20.N G s = Block20.maxValue n b → Block20.N F t = Block20.maxValue n b → Block20.Iso G s F t
+'Block20.unique_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Tail.iso
+@Block20.Tail.iso : ∀ {α β : Type} [DecidableEq α] [DecidableEq β] {G : Block20.Graph α} {F : Block20.Graph β}
+  {s : Finset α} {t : Finset β} {r : α} {u : β} {d k : ℕ},
+  Block20.Tail G s r d k → Block20.Tail F t u d k → Block20.AtRoot G s r F t u
+'Block20.Tail.iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Ends.iso
+@Block20.Ends.iso : ∀ {α β : Type} [DecidableEq α] [DecidableEq β] {G : Block20.Graph α} {F : Block20.Graph β}
+  {s : Finset α} {t : Finset β} {i j l : ℕ}, Block20.Ends G s i j l → Block20.Ends F t i j l → Block20.Iso G s F t
+'Block20.Ends.iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Fan.iso
+@Block20.Fan.iso : ∀ {α β : Type} [DecidableEq α] [DecidableEq β] {G : Block20.Graph α} {F : Block20.Graph β}
+  {s : Finset α} {t : Finset β} {r : α} {u : β} {d k : ℕ},
+  Block20.Fan G s r d k → Block20.Fan F t u d k → Block20.AtRoot G s r F t u
+'Block20.Fan.iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Maximum.unique
+@Block20.Maximum.unique : ∀ {α β : Type} [DecidableEq α] [DecidableEq β] {G : Block20.Graph α} {F : Block20.Graph β}
+  {s : Finset α} {t : Finset β} {d k : ℕ}, Block20.Maximum G s d k → Block20.Maximum F t d k → Block20.Iso G s F t
+'Block20.Maximum.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Minimum.view
+@Block20.Minimum.view : ∀ {α : Type} {G : Block20.Graph α} {s : Finset α} {d k : ℕ},
+  Block20.Minimum G s d k →
+    k = 0 ∧ Block20.Complete G s ∧ s.card = d + 2 ∨
+      ∃ i j l, d = i + j ∧ k = l + 1 ∧ Block20.Ends G s i j l ∧ Block20.Balanced i j
+'Block20.Minimum.view' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Minimum.unique
+@Block20.Minimum.unique : ∀ {α β : Type} [DecidableEq α] [DecidableEq β] {G : Block20.Graph α} {F : Block20.Graph β}
+  {s : Finset α} {t : Finset β} {d k : ℕ}, Block20.Minimum G s d k → Block20.Minimum F t d k → Block20.Iso G s F t
+'Block20.Minimum.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.pow_one
+Block20.pow_one : ∀ (i : ℕ), 2 ^ i = 1 ↔ i = 0
+'Block20.pow_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.upper_loss
+Block20.upper_loss : ∀ (i j k l : ℕ),
+  Block20.cap (i + j) (k + l + 1) + Block20.peakH i k + Block20.peakH j l + 2 * 2 ^ i + 2 * 2 ^ j =
+    Block20.cap i k + Block20.cap j l + Block20.peakH i k * Block20.peakH j l + 2 * (2 ^ i * 2 ^ j) + 1
+'Block20.upper_loss' depends on axioms: [propext, Quot.sound]
+BEGIN Block20.upper_d
+Block20.upper_d : ∀ (i j : ℕ),
+  2 * 2 ^ i + 2 * 2 ^ j ≤ 2 * (2 ^ i * 2 ^ j) + 2 ∧ (2 * 2 ^ i + 2 * 2 ^ j = 2 * (2 ^ i * 2 ^ j) + 2 → i = 0 ∨ j = 0)
+'Block20.upper_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.upper_product
+@Block20.upper_product : ∀ {p q h g : ℕ},
+  2 ≤ h → 2 ≤ g → h ≤ p → g ≤ q → h * g + p + q ≤ p * q + h + g ∧ (h * g + p + q = p * q + h + g → h = p ∧ g = q)
+'Block20.upper_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.upper_combine
+@Block20.upper_combine : ∀ {i j k l h g n₁ n₂ n : ℕ},
+  2 ≤ h →
+    2 ≤ g →
+      h ≤ Block20.peakH i k →
+        g ≤ Block20.peakH j l →
+          n₁ + 1 ≤ Block20.cap i k →
+            n₂ + 1 ≤ Block20.cap j l →
+              n + h + g = n₁ + n₂ + h * g →
+                n + 1 ≤ Block20.cap (i + j) (k + l + 1) ∧
+                  (n + 1 = Block20.cap (i + j) (k + l + 1) ↔
+                    n₁ + 1 = Block20.cap i k ∧
+                      n₂ + 1 = Block20.cap j l ∧ h = Block20.peakH i k ∧ g = Block20.peakH j l ∧ (i = 0 ∨ j = 0))
+'Block20.upper_combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.price
+Block20.price : ℝ → ℕ → ℕ → ℝ
+def Block20.price : ℝ → ℕ → ℕ → ℝ :=
+fun w i j => (w + 2) * 2 ^ i + 2 * 2 ^ j
+'Block20.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.validCost
+Block20.validCost : ℕ → ℝ → ℝ → Prop
+def Block20.validCost : ℕ → ℝ → ℝ → Prop :=
+fun d w m => ∀ (i j : ℕ), i + j = d → m ≤ Block20.price w i j
+'Block20.validCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.budget
+Block20.budget : ℕ → ℕ → ℝ → ℝ → ℝ
+def Block20.budget : ℕ → ℕ → ℝ → ℝ → ℝ :=
+fun d k w m => (w + 2) * (2 * 2 ^ d) + ↑k * m + ↑(Block20.tri k)
+'Block20.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.gap
+Block20.gap : ℕ → ℕ → ℕ → ℕ → ℝ → ℝ → ℝ
+def Block20.gap : ℕ → ℕ → ℕ → ℕ → ℝ → ℝ → ℝ :=
+fun d k n h w m => ↑n + (↑k + 1) + w * ↑h - Block20.budget d k w m
+'Block20.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.shift
+Block20.shift : ℝ → ℕ → ℝ
+def Block20.shift : ℝ → ℕ → ℝ :=
+fun w j => (w + 2) * 2 ^ j - 2
+'Block20.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.crossTerm
+Block20.crossTerm : ℕ → ℕ → ℕ
+def Block20.crossTerm : ℕ → ℕ → ℕ :=
+fun u v => u + v + u * v
+'Block20.crossTerm' does not depend on any axioms
+BEGIN Block20.shift_nonneg
+@Block20.shift_nonneg : ∀ {w : ℝ}, 0 ≤ w → ∀ (j : ℕ), 0 ≤ Block20.shift w j
+'Block20.shift_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.validCost.shift_left
+@Block20.validCost.shift_left : ∀ {i j : ℕ} {w m : ℝ},
+  Block20.validCost (i + j) w m → Block20.validCost i (Block20.shift w j) m
+'Block20.validCost.shift_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.validCost.shift_right
+@Block20.validCost.shift_right : ∀ {i j : ℕ} {w m : ℝ},
+  Block20.validCost (i + j) w m → Block20.validCost j (Block20.shift w i) m
+'Block20.validCost.shift_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.cross_le
+@Block20.cross_le : ∀ {k l u v : ℕ},
+  k ≤ u →
+    l ≤ v →
+      Block20.crossTerm k l ≤ Block20.crossTerm u v ∧ (Block20.crossTerm k l = Block20.crossTerm u v → u = k ∧ v = l)
+'Block20.cross_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.gap_formula
+@Block20.gap_formula : ∀ {i j k l h u v n₁ n₂ n : ℕ} (h₁ h₂ : ℕ) (hw mw : ℝ),
+  h₁ = 2 * 2 ^ i + u →
+    h₂ = 2 * 2 ^ j + v →
+      n + h₁ + h₂ = n₁ + n₂ + h₁ * h₂ →
+        Block20.gap (i + j) (k + l + 1) n h hw mw =
+          Block20.gap i k n₁ h₁ (Block20.shift hw j) mw + Block20.gap j l n₂ h₂ (Block20.shift hw i) mw +
+                (Block20.price hw i j - mw) +
+              (↑(Block20.crossTerm u v) - ↑(Block20.crossTerm k l)) +
+            hw * (↑h - ↑(Block20.pivot i j u v))
+'Block20.gap_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.gap_parts
+@Block20.gap_parts : ∀ {i j k l h u v n₁ n₂ n : ℕ} {w m : ℝ} {h₁ h₂ : ℕ},
+  0 ≤ w →
+    Block20.validCost (i + j) w m →
+      h₁ = 2 * 2 ^ i + u →
+        h₂ = 2 * 2 ^ j + v →
+          n + h₁ + h₂ = n₁ + n₂ + h₁ * h₂ →
+            k ≤ u →
+              l ≤ v →
+                Block20.pivot i j u v ≤ h →
+                  0 ≤ Block20.gap i k n₁ h₁ (Block20.shift w j) m →
+                    0 ≤ Block20.gap j l n₂ h₂ (Block20.shift w i) m →
+                      0 ≤ Block20.gap (i + j) (k + l + 1) n h w m ∧
+                        (0 < w →
+                          Block20.gap (i + j) (k + l + 1) n h w m = 0 →
+                            h = Block20.pivot i j u v ∧ u = k ∧ v = l ∧ Block20.price w i j = m)
+'Block20.gap_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Oriented
+@Block20.Oriented : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → ℕ → Prop
+def Block20.Oriented : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → ℕ → Prop :=
+fun {α} G s r i j l =>
+  ∃ c a b, Block20.Split G s c a b ∧ Block20.Complete G a ∧ a.card = i + 2 ∧ r ∈ a ∧ r ≠ c ∧ Block20.Tail G b c j l
+'Block20.Oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.BestRoot
+@Block20.BestRoot : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → ℝ → ℝ → Prop
+def Block20.BestRoot : {α : Type} → Block20.Graph α → Finset α → α → ℕ → ℕ → ℝ → ℝ → Prop :=
+fun {α} G s r d k w m =>
+  k = 0 ∧ Block20.Complete G s ∧ r ∈ s ∧ s.card = d + 2 ∨
+    ∃ i j l, d = i + j ∧ k = l + 1 ∧ Block20.Oriented G s r i j l ∧ Block20.price w i j = m
+'Block20.BestRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.clique_gap
+@Block20.clique_gap : ∀ {d : ℕ} {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α},
+  Block20.Complete G s → r ∈ s → s.card = d + 2 → ∀ (w m : ℝ), Block20.gap d 0 (Block20.N G s) (Block20.H G s r) w m = 0
+'Block20.clique_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.all_weights
+@Block20.Good.all_weights : ∀ {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α} {d k : ℕ}
+  {w m : ℝ},
+  Block20.Good G s →
+    r ∈ s →
+      Block20.Profile G s r d k →
+        0 ≤ w →
+          Block20.validCost d w m →
+            0 ≤ Block20.gap d k (Block20.N G s) (Block20.H G s r) w m ∧
+              (0 < w → Block20.gap d k (Block20.N G s) (Block20.H G s r) w m = 0 → Block20.BestRoot G s r d k w m)
+'Block20.Good.all_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Oriented.ends
+@Block20.Oriented.ends : ∀ {i j l : ℕ} {α : Type} {G : Block20.Graph α} {s : Finset α} {r : α},
+  Block20.Oriented G s r i j l → Block20.Ends G s i j l
+'Block20.Oriented.ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Oriented.hit
+@Block20.Oriented.hit : ∀ {i j l : ℕ} {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α} {r : α},
+  Block20.Oriented G s r i j l → Block20.H G s r = 2 * 2 ^ (i + j) + (l + 1) * 2 ^ i
+'Block20.Oriented.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Oriented.gap_zero
+@Block20.Oriented.gap_zero : ∀ {i j l : ℕ} {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α}
+  {r : α},
+  Block20.Oriented G s r i j l →
+    ∀ (w : ℝ), Block20.gap (i + j) (l + 1) (Block20.N G s) (Block20.H G s r) w (Block20.price w i j) = 0
+'Block20.Oriented.gap_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.BestRoot.zero
+@Block20.BestRoot.zero : ∀ {d k : ℕ} {w m : ℝ} {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α}
+  {r : α}, Block20.BestRoot G s r d k w m → Block20.gap d k (Block20.N G s) (Block20.H G s r) w m = 0
+'Block20.BestRoot.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.lower_weights
+@Block20.Good.lower_weights : ∀ {d k : ℕ} {w m : ℝ} {α : Type} [inst : DecidableEq α] {G : Block20.Graph α}
+  {s : Finset α} {r : α},
+  Block20.Good G s →
+    r ∈ s →
+      Block20.Profile G s r d k →
+        0 < w →
+          Block20.validCost d w m →
+            0 ≤ Block20.gap d k (Block20.N G s) (Block20.H G s r) w m ∧
+              (Block20.gap d k (Block20.N G s) (Block20.H G s r) w m = 0 ↔ Block20.BestRoot G s r d k w m)
+'Block20.Good.lower_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.gapUp
+Block20.gapUp : ℕ → ℕ → ℕ → ℕ → ℝ → ℝ
+def Block20.gapUp : ℕ → ℕ → ℕ → ℕ → ℝ → ℝ :=
+fun d k n h w => ↑(Block20.cap d k) - (↑n + 1) + w * (↑(Block20.peakH d k) - ↑h)
+'Block20.gapUp' depends on axioms: [propext, Classical.choice, Quot.sound]
+BEGIN Block20.Good.upper_weights
+@Block20.Good.upper_weights : ∀ {d k : ℕ} {w : ℝ} {α : Type} [inst : DecidableEq α] {G : Block20.Graph α} {s : Finset α}
+  {r : α},
+  Block20.Good G s →
+    r ∈ s →
+      Block20.Profile G s r d k →
+        0 < w →
+          0 ≤ Block20.gapUp d k (Block20.N G s) (Block20.H G s r) w ∧
+            (Block20.gapUp d k (Block20.N G s) (Block20.H G s r) w = 0 ↔ Block20.Fan G s r d k)
+'Block20.Good.upper_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+END

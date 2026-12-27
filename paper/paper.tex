@@ -1,0 +1,578 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=29mm,headheight=14pt,headsep=14pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,fancyhdr,xcolor}
+\usepackage{microtype}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\definecolor{ink}{RGB}{23,69,94}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{
+ pdftitle={Connected sets in block graphs with a prescribed number of blocks},
+ pdfauthor={Bowen Zuo and Xiaojuan Luo},
+ pdfsubject={Extremal graph theory},
+ pdfkeywords={block graphs, connected induced subgraphs, cut vertices}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Connected sets in block graphs}
+\fancyhead[R]{\small B. Zuo and X. Luo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Min}{N_{\min}}
+\newcommand{\Max}{N_{\max}}
+\newcommand{\chooseT}[1]{\tbinom{#1}{2}}
+\newcommand{\hit}{h_G(r)}
+\newcommand{\avoid}{s_G(r)}
+\newcommand{\graphE}{E_k}
+\newcommand{\graphP}{P(d,k)}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Connected sets in block graphs\\[3pt]
+with a prescribed number of blocks\par}
+\vspace{1.1em}
+{\large Bowen Zuo\quad and\quad Xiaojuan Luo\textsuperscript{*}\par}
+\vspace{.45em}
+East China University of Science and Technology\\[2pt]
+{\small\href{mailto:blackwhitez246@gmail.com}{\texttt{blackwhitez246@gmail.com}}
+\qquad\href{mailto:luoxj@ecust.edu.cn}{\texttt{luoxj@ecust.edu.cn}}\\
+\textsuperscript{*}Corresponding author}
+\end{center}
+\begin{abstract}
+We determine the minimum and maximum numbers of nonempty connected
+induced subgraphs of a block graph of given order with a prescribed
+number of blocks. With at least two blocks, the unique minimizer consists
+of two cliques whose orders differ by at most one, joined by a path
+that may have length zero. The unique maximizer consists of a clique
+with all pendant edges at one vertex. We also determine both extrema
+when sets containing a specified vertex receive any real weight at
+least one. The key step is a sharp lower bound for the number of sets
+containing that vertex. Equality in the unweighted lower bound forces
+both sides of a cut to attain this rooted bound simultaneously.
+\end{abstract}
+
+\section{The extremal graphs}
+A \emph{connected set} of a finite simple graph $G$ is a nonempty set
+$S\subseteq V(G)$ for which the induced graph $G[S]$ is connected.
+Write $N(G)$ for the number of such sets, counting each singleton and
+each other eligible vertex set once. A block is a maximal connected
+subgraph on at least two vertices with no cut vertex. A bridge thus
+forms a block $K_2$. We consider connected graphs whose blocks are
+cliques, with no restriction on their orders or on the number of cut
+vertices.
+
+\begin{theorem}\label{main}
+For $n\ge2$, an $n$-vertex block graph with $b$ blocks exists exactly
+when $1\le b\le n-1$. For these parameters put
+\[
+ m=n-1,\quad d=m-b,\quad k=b-1,\quad
+ a=\lfloor d/2\rfloor,\quad c=\lceil d/2\rceil .
+\]
+The two extrema of $N$ are
+\begin{align*}
+ \Min&=4\cdot2^d+2k(2^a+2^c)+\chooseT{k}-b,\\
+ \Max&=2^{n-1}+2^{n-b}+b-2 .
+\end{align*}
+Each is attained by precisely one graph up to isomorphism. For $b=1$
+both graphs are $K_n$. For $b\ge2$ they are as follows.
+\begin{itemize}
+\item To minimize, select a vertex in each of $K_{a+2}$ and $K_{c+2}$
+and join the selected vertices by a path of length $b-2$ with new
+internal vertices. Length zero means identifying just the selected vertices.
+\item To maximize, attach $k$ new leaves to a single vertex of $K_{d+2}$.
+\end{itemize}
+\end{theorem}
+
+The two extremal graphs can coincide. For $d=0$ they give the path and
+the star, with values $n(n+1)/2$ and $2^{n-1}+n-1$. For $(n,b)=(6,3)$
+two triangles joined by a bridge give $30$, while a $K_4$ with two
+leaves at one vertex gives $41$.
+
+\subsection{Related questions}
+Dossou-Olory, Alghafri and Gnonlonfoun~\cite[Section~5.3(3)]{cacti} suggest
+studying connected sets in block graphs with a given number of blocks.
+Theorem~\ref{main} addresses the two extreme values. If every block
+is an edge or a triangle, then $d$ counts the triangles, as will follow
+from~\eqref{budget}. For $d\ge2$ the maximizing construction already
+contains a clique of order at least four, so a restriction to triangular
+cacti would exclude it. Prescribing the number of cut vertices, as
+in~\cite{cut}, also gives a different problem. For $n\ge4$ the path
+and star have the same $n-1$ blocks but respectively $n-2$ and one
+cut vertices.
+
+Li et al.\ study subtree counts and counts of connected subgraphs
+that need not be induced, including maxima for block graphs
+(see the abstract of~\cite{li} and the account in~\cite[p.~3]{cacti}).
+The full vertex set of a triangle contributes one connected set,
+three spanning trees and four connected spanning subgraphs. Even the
+ordering of two graphs can change. Consider graphs specified by their
+blocks, with $012$ denoting the clique on $\{0,1,2\}$. The following
+counts include singletons in each column.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Blocks & Connected sets & Subtrees & Connected subgraphs\\
+\midrule
+$0123,34,45$ & 34 & 99 & 175\\
+$012,034,05$ & 39 & 79 & 105\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, in the first graph the three counts through vertex $3$
+inside the $K_4$ are $8$, $1+3+3\cdot3+16=29$ and
+$1+3+3\cdot4+38=54$. Here $38$ counts the connected spanning
+subgraphs of $K_4$ (16 trees, 15 with four edges, 6 with five, and
+one with six). The attached path multiplies these counts by three.
+Avoiding $3$ contributes the counts for $K_3$ plus those for $K_2$.
+In the second graph the counts through $0$ are $4^2\cdot2$,
+$6^2\cdot2$ and $7^2\cdot2$, and avoiding $0$ adds seven to each.
+These products hold because a tree or connected subgraph through
+a common vertex restricts to one of the same kind on each side.
+We derive our bounds directly for connected sets.
+
+\section{Splitting at a cut vertex}
+Adding edges on the same vertex set preserves connectivity before
+and after deleting any one vertex. Thus a block is induced, and its
+vertex set is inclusion-maximal among sets of size at least two
+satisfying these connectivity conditions.
+
+A noncomplete block graph has a cut vertex $u$, since otherwise it
+would itself be a block. Partition the components of $G-u$ into two
+nonempty groups and restore $u$ to both. The resulting induced
+connected graphs $A,B$ meet only at $u$ and have no edge between
+their exclusive parts. Write $G=A\vee_u B$. Each side has at least
+two vertices and is smaller than $G$.
+
+A connected set meeting both exclusive parts must contain $u$, and
+deleting $u$ disconnects it. Every block therefore lies on one side.
+Conversely, each block of a side contains an exclusive vertex and
+cannot enlarge across $u$, so it remains maximal in $G$. This proves
+both that the sides are block graphs and that gluing any two block
+graphs in this way preserves their blocks. With subscripts $1,2$ for
+$A,B$ we have
+\begin{equation}\label{budget}
+ m=m_1+m_2,\quad b=b_1+b_2,\quad d=d_1+d_2,\quad k=k_1+k_2+1.
+\end{equation}
+Recursing to cliques gives $m=\sum_C(|C|-1)$ and
+$d=\sum_C(|C|-2)$ over the blocks $C$. Hence $1\le b\le n-1$.
+Conversely, the maximizing construction in Theorem~\ref{main} has
+$d+2+k=n$ vertices and $1+k=b$ blocks for all these parameters.
+In particular a graph with just one block is a clique.
+
+\begin{lemma}\label{split}
+For any vertex $r$ in a noncomplete block graph, one can choose
+$G=A\vee_u B$ so that either $r=u$, or $r,u$ are true twins in $A$,
+that is, adjacent vertices with identical neighbors outside the pair in $A$.
+\end{lemma}
+\begin{proof}
+Induct on the order, splitting first as $L\vee_v R$ with $r\in V(L)$.
+If $r=v$ or $L$ is a clique, use this split. Otherwise apply induction
+to $L=A\vee_u B$ with root $r$. If $v\in V(B)$, join $R$ back to $B$
+at $v$. If $v\notin V(B)$, then $v\in V(A)\setminus\{r,u\}$.
+Join $R$ back to $A$ at $v$. No vertex of $R-v$ is adjacent to $r$
+or $u$, so the twin condition, when needed, survives.
+\end{proof}
+
+\subsection{Rooted counts}
+Let $\hit$ and $\avoid$ count connected sets containing and avoiding
+$r$, respectively. We abbreviate them to $h,s$ and write $N=h+s$.
+A singleton is allowed as an auxiliary rooted graph with
+$(m,b,h,s)=(0,0,1,0)$. At a split let $h_1,h_2$ and $s_1,s_2$ refer
+to the common vertex $u$. The gluing identity of~\cite[Lemma~4]{cacti}
+reads
+\begin{equation}\label{glue}
+ h_G(u)=h_1h_2,\qquad s_G(u)=s_1+s_2,\qquad
+ N=N_1+N_2-h_1-h_2+h_1h_2 .
+\end{equation}
+Indeed, a connected set through $u$ restricts to a connected set
+through $u$ on either side, since a component missing $u$ could not
+reach the other side. Taking the union inverts restriction. A connected
+set avoiding $u$ lies on just one side.
+
+In the twin case of Lemma~\ref{split}, swapping $r,u$ preserves $A$.
+Among the connected sets of $A$ containing $r$, exactly half contain
+$u$. Adding $u$ uses the edge $ru$, and on deleting $u$ the vertex
+$r$ takes over all its connections. Hence
+\begin{equation}\label{twins}
+ h_G(r)=
+ \begin{cases}
+ h_1h_2 & r=u,\\
+ h_1(1+h_2)/2 & r,u\text{ true twins in }A.
+ \end{cases}
+\end{equation}
+
+\subsection{Weights under substitution}
+For real $x\ge1$ write
+\begin{equation}\label{Fx}
+ F_x(G,r)=s+xh=N+(x-1)h .
+\end{equation}
+If a rooted branch meets a fixed exterior graph $W$ only at their
+common root, the total count is $s_W+F_x$ on the branch, with
+$x=h_W\ge1$. A singleton exterior gives $x=1$. Replacing the branch
+at that vertex by one with the same $(m,b)$ preserves both parameters.
+In a union of several branches at a common root, the coefficient
+of $h_i$ in $F_x$ is $x\prod_{j\ne i}h_j$, while that of $s_i$ is one.
+
+For a clique with parent vertex $r$ and $q\ge1$ other vertices,
+attach a rooted graph at each of the latter, using singletons at
+unused vertices. The attachments are otherwise disjoint. Put
+$Q=\prod_{i=1}^q(1+h_i)$ and $S=\sum_i s_i$. Then
+\begin{equation}\label{slots}
+ (h,s)=(Q,Q-1+S),\qquad m=q+\sum_i m_i,\qquad b=1+\sum_i b_i.
+\end{equation}
+A set containing $r$ takes either nothing or a set through the
+attachment vertex from each branch. A set meeting the clique but
+missing $r$ has the same choices except the all-empty choice.
+A set missing the whole clique lies in one branch and avoids its root.
+Thus $F_x=(x+1)Q-1+S$, and the weight passed to branch $i$ is
+$(x+1)\prod_{j\ne i}(1+h_j)$. Both substitution rules give weights
+at least one independent of the branch being replaced. For nested
+replacements one recomputes them from the current exterior.
+
+\section{A sharp bound at a specified vertex}
+Write $D=2^d$ and $D_i=2^{d_i}$, so $D=D_1D_2$ at every split.
+Let $T(d,k)$ be a clique $K_{d+2}$ with a path of $k$ edges running
+from a clique vertex to the root. The path has no other vertex in
+the clique. For $k=0$ take any vertex of the clique as root.
+
+\begin{lemma}\label{root}
+For every rooted block graph on at least two vertices,
+\[
+ h\ge 2D+k,
+ \qquad h=2D+k\quad\Longleftrightarrow\quad (G,r)\cong T(d,k).
+\]
+\end{lemma}
+\begin{proof}
+A clique has $h=2D$. Otherwise take the split in Lemma~\ref{split}
+and set
+\[
+ U_i=h_i-2D_i,\qquad H_0=2D+D_1+D_2U_1+D_1U_2 .
+\]
+By induction $U_i\ge k_i\ge0$. Expanding~\eqref{twins} gives
+\begin{align*}
+ h-H_0&=D_1(2D_2-1)+D_2U_1+D_1U_2+U_1U_2>0
+       &&(r=u),\\
+ 2(h-H_0)&=U_1(1+U_2)\ge0 &&(r,u\text{ twins in }A).
+\end{align*}
+Consequently $h\ge H_0\ge2D+1+k_1+k_2=2D+k$.
+Equality forces the twin case and $U_1=k_1=0$. Equality in
+$H_0\ge2D+k$ then requires $D_1=1$ and $U_2=k_2$.
+Thus $A$ is the edge $ru$ and $(B,u)\cong T(d,k-1)$ by induction.
+Conversely, adding an edge from the old root to a new root increases
+$h$ by one and $N$ by $1+h_{\rm old}$. Starting from the clique
+proves the converse and gives
+\begin{equation}\label{tail}
+ N(T(d,k))+1=(4+2k)D+\chooseT{k}+k .\qedhere
+\end{equation}
+\end{proof}
+
+\section{The lower bound and equality}
+For $z=x+1\ge2$ define
+\[
+ L_{d,z}(p)=z\,2^p+2\cdot2^{d-p},\qquad
+ M_{d,z}=\min_{p\in\{0,\ldots,d\}} L_{d,z}(p).
+\]
+When $k\ge1$ and $i+j=d$ with $i,j\ge0$ integral, write $\graphE(i,j)$
+for the graph with end cliques $K_{i+2},K_{j+2}$ and a connecting
+path of length $k-1$, with the convention of Theorem~\ref{main}.
+The selected vertex of each clique is its \emph{joint}.
+
+\begin{theorem}\label{weightedLow}
+For every $x\ge1$, the minimum over all admissible graphs and choices
+of root is
+\begin{equation}\label{low}
+ \min F_x=2zD+kM_{d,z}+\chooseT{k}-b .
+\end{equation}
+For $b=1$ every root of $K_n$ attains it. For $b\ge2$ the equality
+cases are as follows.
+\begin{itemize}
+\item At $x=1$, take $\graphE(a,c)$ with any root.
+\item At $x>1$, take $\graphE(i,d-i)$ for any minimizer $i$ of
+$L_{d,z}$, with the root at any nonjoint vertex of the first clique.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+We first prove by induction on the order, simultaneously for all
+$z\ge2$ and all real $M\le M_{d,z}$, that
+\begin{equation}\label{gap}
+ \Delta=F_x+b-2zD-kM-\chooseT{k}\ge0 .
+\end{equation}
+A clique has $N=4D-1$, $h=2D$ and $k=0$, so $\Delta=0$.
+Otherwise take a split from Lemma~\ref{split} and put $i=d_1,j=d_2$.
+Form $\Delta_1,\Delta_2$ at the common vertex $u$ using
+$z_1=zD_2$, $z_2=zD_1$ and the \emph{same} $M$. Both parameters are
+at least two. For $0\le p\le i$ and $0\le q\le j$,
+\[
+ L_{i,z_1}(p)=L_{d,z}(p+j),\qquad
+ L_{j,z_2}(q)=L_{d,z}(q+i).
+\]
+Thus $M$ is admissible for both applications of induction.
+These auxiliary weights need not come from any exterior graph.
+
+Keep $U_1,U_2$ and $H_0$ as in the proof of Lemma~\ref{root}, and set
+$\Phi(v,w)=v+w+vw$. By~\eqref{budget},
+$\chooseT{k}-\chooseT{k_1}-\chooseT{k_2}=\Phi(k_1,k_2)$.
+Since $F_x=N+(z-2)h$, substituting~\eqref{glue} gives
+\begin{align*}
+\Delta-\Delta_1-\Delta_2
+  ={}& h_1h_2+(1-zD_2)h_1+(1-zD_1)h_2\\
+   & +(z-2)h+2zD-M-\Phi(k_1,k_2).
+\end{align*}
+Replacing $h_\ell$ by $2D_\ell+U_\ell$ and collecting terms yields
+\begin{equation}\label{identity}
+\begin{aligned}
+ \Delta={}&\Delta_1+\Delta_2+\bigl(zD_1+2D_2-M\bigr)\\
+ &+\bigl(\Phi(U_1,U_2)-\Phi(k_1,k_2)\bigr)
+   +(z-2)(h-H_0).
+\end{aligned}
+\end{equation}
+The first two terms are nonnegative by induction. The third is
+$L_{d,z}(i)-M\ge0$. The function $\Phi$ is strictly increasing
+in each coordinate on the nonnegative quadrant, so Lemma~\ref{root}
+makes the fourth term nonnegative, with equality precisely when
+$U_1=k_1$ and $U_2=k_2$. The proof of that lemma gives $h\ge H_0$,
+settling the last term. This proves~\eqref{gap}. Take $M=M_{d,z}$
+from now on.
+
+\smallskip\noindent\emph{Attainment.}
+For $k\ge1$, glue $K_{i+2}$ to $T(j,k-1)$ at the latter's root.
+This gives $\graphE(i,j)$ with $m=(i+1)+(j+k)$ and $b=1+k$.
+Choose $r$ in the first clique away from its joint. With
+$D_1=2^i,D_2=2^j$, equations~\eqref{glue}, \eqref{twins} and
+\eqref{tail} give
+\begin{equation}\label{endvalues}
+\begin{aligned}
+ N(\graphE(i,j))+b&=4D+2k(D_1+D_2)+\chooseT{k},\\
+ h_{\graphE(i,j)}(r)&=D_1(1+2D_2+k-1)=2D+kD_1,\\
+ F_x(\graphE(i,j),r)+b&=2zD+kL_{d,z}(i)+\chooseT{k}.
+\end{aligned}
+\end{equation}
+Every minimizing index therefore realizes~\eqref{low}.
+
+\smallskip\noindent\emph{Necessity at $x=1$.}
+Now $F_x=N$, so take the root at any cut vertex $u$ and split there.
+Equality in~\eqref{identity} requires $U_1=k_1$, $U_2=k_2$ and
+$2D_1+2D_2=M_{d,2}$. By Lemma~\ref{root} the two sides are
+$T(i,k_1)$ and $T(j,k_2)$ rooted at $u$. Their paths together have
+length $k_1+k_2=k-1$, giving exactly $\graphE(i,j)$.
+If $j\ge i+2$, replacing $(i,j)$ by $(i+1,j-1)$ decreases
+$2^i+2^j$ by $2^{j-1}-2^i>0$. Interchanging the roles of the ends
+gives $\{i,j\}=\{a,c\}$. Reversing the path and matching the
+nonjoint vertices within corresponding cliques proves uniqueness
+up to isomorphism. Every choice of root still gives the minimum.
+
+\smallskip\noindent\emph{Necessity at $x>1$.}
+In addition to $U_1=k_1$, $U_2=k_2$ and $L_{d,z}(i)=M_{d,z}$,
+we need $h=H_0$. The strict inequality for $r=u$ in the proof of
+Lemma~\ref{root} leaves only the twin case, where $U_1=0$.
+Thus $k_1=0$ and $A$ is a clique. Its order can exceed two because
+$h=H_0$ alone does not force $H_0=2D+k$. The other side must be
+$T(j,k-1)$ rooted at $u$. This places $r$ in the first clique
+away from its joint, as required.
+\end{proof}
+
+\newpage
+\section{The upper bound and equality}
+Write $\graphP$ for $K_{d+2}$ with $k$ additional leaves adjacent
+to the same clique vertex. A vertex adjacent to every other vertex
+is called universal.
+
+\begin{theorem}\label{weightedHigh}
+For every $x\ge1$,
+\[
+ \max F_x=x\,2^m+2D+b-2 .
+\]
+All maximizers are copies of $\graphP$, with an arbitrary root at
+$x=1$ and a universal root at $x>1$.
+\end{theorem}
+\begin{proof}
+For any vertex, $h\le2^m$, with equality exactly at a universal
+vertex. Indeed, the two-element sets test all necessary adjacencies,
+and a universal vertex connects every set containing it.
+
+We prove $N\le B(m,b)=2^m+2D+b-2$ by induction, including the
+equality characterization. A clique attains the bound. Otherwise
+take any split at a cut vertex $u$. Since $h_1,h_2\ge2$, the product
+in the next expression is strictly increasing in each variable.
+Writing $B_i=B(m_i,b_i)$, we have
+\begin{align*}
+ N&=N_1+N_2-1+(h_1-1)(h_2-1)\\
+  &\le B_1+B_2-1+(2^{m_1}-1)(2^{m_2}-1)\\
+  &=B(m,b)-2(D_1-1)(D_2-1)\le B(m,b).
+\end{align*}
+Equality requires $N_i=B_i$ and $h_i=2^{m_i}$ on both sides,
+and at least one $d_i=0$. By induction each side is a clique with
+all additional leaves at one vertex. If any were added, their common
+neighbor is the unique universal vertex and hence must be $u$.
+For a clique alone, any vertex may serve. A side with $d_i=0$ is
+a star centered at $u$, including the case of a single edge.
+Its $k_i+1$ leaves combine with the additional leaves of the other
+side to give exactly $\graphP$.
+
+Conversely, the attachment vertex of $\graphP$ lies in $2^m$
+connected sets. Avoiding it leaves $2^{d+1}-1$ sets in the remaining
+clique and $k$ singleton leaves. The total is $B(m,b)$. All choices
+of the attachment vertex are isomorphic. Finally~\eqref{Fx}
+gives the claimed bound, and for $x>1$ equality requires both
+$N=B(m,b)$ and $h=2^m$, which the stated roots realize.
+\end{proof}
+
+At $x=1$, Theorems~\ref{weightedLow} and~\ref{weightedHigh} yield
+Theorem~\ref{main} since $M_{d,2}=2(2^a+2^c)$ and $2D=2^{n-b}$.
+For one block both expressions reduce to $2^n-1$.
+
+\section{Recovering all optimal roots}
+In an extremal graph each branch must be optimal at its actual exterior
+weight, or~\eqref{Fx} would allow a strict improvement with unchanged
+order and block count. We recover whole graphs from the equality
+conditions to avoid combining incompatible choices.
+
+\subsection{Locating all minimizing indices}
+For $0\le p<d$ the successive differences satisfy
+\[
+ L_{d,z}(p+1)-L_{d,z}(p)=z\,2^p-2^{d-p}=:J(p).
+\]
+Set $J(d)=z2^d-1>0$. Since $J$ is strictly increasing, its first
+nonnegative index $p_0$ minimizes $L_{d,z}$. The only possible tie
+is $p_0+1$, precisely when $J(p_0)=0$.
+
+\newpage
+For $d=0$ only the index zero is possible. Whenever $J(p_0)=0$, we have $p_0<d$.
+Binary search on $[0,d]$ retains the part strictly above the lower midpoint
+$p$ when $J(p)<0$ and the part up to and including $p$ otherwise.
+The retained interval contains $p_0$ and has at most half the old
+length rounded up. Hence $\lceil\log_2(d+1)\rceil$ steps suffice,
+followed by the equality test.
+
+For $x>1$ and $k\ge1$, if a minimizing index gives equal end sizes, retain roots at both ends.
+For unequal sizes, reversing the ends changes the cost according to
+\[
+ L_{d,z}(i)-L_{d,z}(j)=(z-2)(2^i-2^j),\qquad i+j=d .
+\]
+The corresponding difference of the two rooted scores in
+\eqref{endvalues} is $k$ times this quantity. Distinct decompositions
+can still tie. At $(n,b,x)=(8,3,3)$ the indices $1$ and $2$ give
+$(h,s)=(36,66)$ and $(40,54)$, respectively. Both yield $174$.
+Combining the smaller coordinates would give $162$, which is
+impossible by Theorem~\ref{weightedLow}.
+
+\subsection{Roots at the endpoint}
+At $x=1$, keeping only roots optimal for some $x>1$ can lose ties.
+For the three-vertex path, the middle and an end have
+$(h,s)=(4,2)$ and $(3,3)$, respectively. Both give six at $x=1$.
+The table records all positions on the two extremal graphs. For
+$\graphE(i,j)$ take $(i,j)=(a,c)$ and order its $k$ cut vertices
+along the path, starting with the left joint. In the last five rows
+$k\ge1$. In every row $s=N-h$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lllc@{}}
+\toprule
+Graph & Root & $h$ & Positions\\
+\midrule
+$K_n$ & Any & $2^m$ & $n$\\
+$\graphE(i,j)$ & Left or right nonjoint &
+ $2D+k2^i$ or $2D+k2^j$ & $i+1$ or $j+1$\\
+ & Cut vertex $t$ &
+ $(2\cdot2^i+t-1)(2\cdot2^j+k-t)$ & $1\le t\le k$\\
+$\graphP$ & Attachment vertex & $2^m$ & $1$\\
+ & Other clique vertex & $D(1+2^k)$ & $d+1$\\
+ & Added leaf & $1+2^{n-2}$ & $k$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The cut-vertex row follows by multiplying the rooted counts of the
+two paths ending in cliques, of lengths $t-1$ and $k-t$. For a
+noncentral clique vertex of $\graphP$, omitting or including the
+center gives $D$ or $D2^k$ choices. A nonsingleton set through an added
+leaf must include the center. When $d=0$, any one leaf may be assigned
+to the initial $K_2$ and the two leaf formulas agree. Keeping positions
+even when their counts coincide recovers all roots before forgetting
+the root and passing to isomorphism classes.
+
+\subsection{Cost of computing and listing the answers}
+The proof splits graphs of strictly decreasing order. Evaluating the
+answers requires no such traversal. The unweighted formulas use a
+constant number of integer operations on $O(n)$-bit numbers, hence
+$O(n^2)$ bit operations and $O(n)$ bits of numerical storage with
+schoolbook arithmetic. For a rational weight $x=A/B\ge1$, with
+positive integers $A,B$ of at most $L$ bits, compare $(A+B)2^p$
+with $B2^{d-p}$ and keep scores over the denominator $B$. This costs
+$O((n+L)^2(1+\log(n+1)))$ bit operations and $O(n+L)$ bits of
+numerical storage. These bounds use the value of $n$. An exterior
+graph of order $v$ gives an integer weight of at most $v$ bits.
+
+\newpage
+A query retains at most two oriented descriptions for the minimum
+and one for the maximum. Each needs only $O(\log n)$ bits for clique
+orders, path length or leaf count, and a constant number of intervals
+of root positions. Alternatively, for the whole range $x\ge1$ one
+may store $d+1$ lower candidate lines from~\eqref{endvalues}, the
+adjacent breakpoints, the upper line and the extra root positions at
+$x=1$. Exact coefficients and breakpoints use $O(n^2)$ bits in all.
+A single clique needs just one line.
+
+By~\eqref{budget} the block lists of a representative contain
+$\sum_C |C|=m+b\le2n-2$ entries, using $O(n\log n)$ bits for vertex
+labels. Listing edges uses $O(n^2\log n)$ bits since each edge lies
+in one block. Each graph can share its edge list among at most $n$
+roots. Even repeating it for every root uses $O(n^3\log n)$ bits.
+No enumeration of label permutations is needed.
+
+\section{Formalization}
+The accompanying Lean formalization uses Lean 4.33.1 and Mathlib.
+It starts with a simple graph on a finite vertex support, counts
+nonempty subsets by connectivity of the induced graph, and defines
+blocks by maximality and connectivity after each vertex deletion.
+In the namespace \code{Block20}, the declaration
+\code{simple\_extremes} gives both bounds and both equivalences for
+equality. The declarations \code{simple\_feasible},
+\code{simple\_attained} and \code{simple\_unique} give the parameter
+range, existence on any support of the prescribed size, and uniqueness
+up to isomorphism.
+
+The weighted proofs use $w=x-1$. For $w>0$ and $b\ge2$,
+\code{envelope\_all} characterizes the extrema and \code{recover\_each}
+realizes each minimizing index. Separate statements handle $w=0$ and
+single cliques. The formalization also covers the substitution
+coefficients, root counts, binary search with ties, total length of
+the block lists and the bound on the count itself. The bit-operation
+estimates above are mathematical estimates. The formalization does
+not verify the execution of the accompanying Python programs.
+
+\paragraph{Author contributions and use of AI.}
+Bowen Zuo provided the ideas, made the decisions and developed the
+methods. He discussed approaches with GPT and coordinated the
+research. Xiaojuan Luo oversaw the overall research direction.
+AI assistance included writing code, developing and checking proofs,
+formalizing the results in Lean and drafting the manuscript.
+Both authors take responsibility for the entire article.
+
+\begin{thebibliography}{9}
+\bibitem{cut}
+A.~A.~V. Dossou-Olory,
+\emph{Cut and pendant vertices and the number of connected induced
+subgraphs of a graph}, 2019.
+\href{https://arxiv.org/abs/1910.04552v1}{arXiv:1910.04552v1}.
+
+\bibitem{cacti}
+A.~A.~V. Dossou-Olory, A. Alghafri and J.~L. Gnonlonfoun,
+\emph{Extremal cacti for the number of connected sets}, 2026.
+\href{https://arxiv.org/abs/2612.02504v1}{arXiv:2612.02504v1}.
+
+\bibitem{li}
+J. Li, K. Xu, T. Zhang, H. Wang and S. Wagner,
+\emph{Maximum number of subtrees in cacti and block graphs},
+Aequationes Math. \textbf{96} (2022), 1027--1040.
+\mbox{\href{https://doi.org/10.1007/s00010-022-00879-1}{doi:10.1007/s00010-022-00879-1}}.
+\href{https://scholars.georgiasouthern.edu/en/publications/maximum-number-of-subtrees-in-cacti-and-block-graphs/}{Institutional abstract}.
+\end{thebibliography}
+\end{document}

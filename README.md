@@ -15,3 +15,7 @@ This builds all project modules in dependency order with one worker, checks expo
 [Contract.lean](lean/Contract.lean) states the combined target Block20.Claim and its proof Block20.certified. See Bridge and Main for the translation, feasibility, bounds, attainment and uniqueness, Weights and Recover for the rooted extension, and Sources for root counts. The bit-operation analysis is a paper argument. No external computation supplies a premise. The exact small tests are separate from the proof.
 
 Bowen Zuo provided the ideas, decisions and methods. AI assisted with coding, formalization and drafting. Xiaojuan Luo oversaw the research direction. Code is licensed under Apache-2.0. The paper is licensed separately.
+
+## Article and verification record
+
+Read the [article](paper/paper.pdf) or its [TeX source](paper/paper.tex). The article remains under the authors' copyright. [Build record](evidence/run.json), [full types](evidence/types.txt), [kernel transcript](evidence/kernel.txt) and [build output](evidence/build.log) document the local replay. The extra module Contract states the unweighted problem in one proposition. For the extension with positive weight increment see Block20.envelope_all and Block20.recover_each. Block20.endpoint and Block20.one_block handle the boundaries. The audit prints the types of all named theorems, definitions and structures. Proof terms for the fields of a structure may be suppressed in the displayed bodies. No external computation is an assumption in the proof.
